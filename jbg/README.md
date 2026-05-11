@@ -10,15 +10,25 @@ Two steps. Both are one-time.
 
 ### 1. Install the plugin
 
-1. In Cowork, open **Customize → Plugins → +** and upload `jbg-cowork-skills.zip`.
+Inside the **Claude Desktop app**:
 
-2. Confirm the plugin loaded by typing `/jbg:` in the sidebar — you should see 35 commands listed (28 atomic + 3 orchestrators + 4 vendored utilities; e.g., `/jbg:brainstorm-game-concept`, `/jbg:explore-gcd`, `/jbg:council`).
+1. Open **Cowork** in the sidebar.
+2. Click **Customize** (top right).
+3. Under **Personal Plugins**, click the **+** button.
+4. Choose **Add Marketplace** and paste: `jbg-zuba/jbg-cowork-skills`
+5. Once the marketplace loads, click **Install Plugin** on the `jbg` entry.
+
+The plugin installs at user scope (available in every Cowork workspace) and also surfaces in Claude Code CLI, since both share the same plugin registry at `~/.claude/plugins/`.
+
+Confirm it loaded by typing `/jbg:` in the Cowork sidebar — you should see 35 commands (28 atomic + 3 orchestrators + 4 vendored utilities; e.g., `/jbg:brainstorm-game-concept`, `/jbg:explore-gcd`, `/jbg:council`).
+
+**To pull updates later:** revisit **Customize → Personal Plugins**, find `jbg-cowork-skills` in the marketplace list, and click **Update**.
 
 ### 2. Configure Global Instructions
 
 The plugin ships with a `GLOBAL_INSTRUCTIONS.md` at the plugin root. Copy its contents into Cowork's Global Instructions so Claude knows when to reach for this plugin's commands:
 
-1. Open `jbg-cowork-skills/GLOBAL_INSTRUCTIONS.md` and copy the full contents.
+1. Open `jbg-cowork-skills/jbg/GLOBAL_INSTRUCTIONS.md` and copy the full contents.
 2. In Cowork, open **Settings → Claude Cowork → Global Instructions → Edit** and paste.
 3. Save.
 
