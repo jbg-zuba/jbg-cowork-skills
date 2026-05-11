@@ -1,0 +1,33 @@
+{
+  "name": "jbg",
+  "version": "2.0.0",
+  "description": "Jackbox Cowork Toolkit — self-contained command library for Jackbox Games PM, strategy, and design work. 35 commands across strategy / market research, discovery (OST-based), data analytics, game design, execution, and multi-expert deliberation, plus 26 bundled agents (PM/design specialists + 10 council reasoning lenses + business-panel-experts). Invoke as /jbg:[command-name].",
+  "author": {
+    "name": "Mike Zuba",
+    "email": "mikezuba@jackboxgames.com"
+  },
+  "keywords": [
+    "product-management",
+    "game-design",
+    "strategy",
+    "market-research",
+    "concept",
+    "gcd",
+    "system-mapping",
+    "loop-mapping",
+    "ost",
+    "opportunity-solution-tree",
+    "product-strategy",
+    "playtest",
+    "live-ops",
+    "prd",
+    "sprint-planning",
+    "pre-mortem",
+    "prioritization",
+    "critique",
+    "council",
+    "deliberation",
+    "jackbox"
+  ],
+  "license": "MIT"
+}
