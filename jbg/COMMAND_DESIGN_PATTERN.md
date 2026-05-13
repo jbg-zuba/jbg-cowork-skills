@@ -24,23 +24,67 @@ The agent leads with questions, grounds claims in research, invokes thinking len
 
 ## Required additions to each skill
 
-### 1. `--depth {fast|normal|deep}` parameter (default: `normal`)
+### 1. Plan Gate Protocol — `ExitPlanMode` required before each phase
 
-Every deliverable-producing skill accepts a depth flag in `$ARGUMENTS`.
+**This is the load-bearing contract of every deliverable-producing skill.** Each phase (or, for flat skills, the entire workflow) begins with a Plan Gate. There are no exceptions, and no `--depth` mode collapses or skips the gate.
 
-**`--depth fast`** — Minimal discovery; one `AskUserQuestion` only if a critical input is missing; lighter thinking-lens invocations; skip business-panel-lens prompts; produce draft, single collaborative review at end.
+Before any research, analysis, drafting, or artifact work in a phase, the skill MUST execute these three steps in order:
 
-**`--depth normal`** (default) — Discovery preamble per phase / section (3–4 `AskUserQuestion` calls clustering on framing, assumptions, scope); explicit research integration where claims need grounding; thinking-lens invocations at decision points; Socratic refinement loop before locking each phase; collaborative final review.
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input that cannot be determined through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster. The `--depth` flag affects *how many* questions get asked (fewer at `fast` if inputs are clear), not whether the step exists.
 
-**`--depth deep`** — Everything in normal *plus*: business-panel-lens prompts at synthesis (1–2 most-relevant thinkers per phase from the 7-thinker panel — see § Business-panel lenses below); more aggressive research (consider invoking the `deep-research` agent for complex domains); mandatory explicit invocation of all relevant thinking lenses.
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption about to be acted on
+   - **Approach** — sources to search, validation method, order of work, conflict-handling
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block (skill-specific)
 
-### 2. `## Methodology` section
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, the skill does not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. No research tools, no web search, no agent dispatches, no artifact-producing tools.
+
+If the user's response materially changes knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Why this is in the pattern doc:** soft phrasing like "wait for caller approval" gets paraphrased by the model into a Q&A round followed by silent execution. The `ExitPlanMode` tool call is the only enforcement mechanism that consistently halts work. Skills that omit this gate produce artifacts the caller didn't actually approve.
+
+**Phase block structure.** Each phase block in a skill should follow this compressed shape:
+
+```markdown
+### Phase N: <Name>
+
+**Objective:** <one-liner — what this phase produces>
+
+**Plan must cover:**
+- <phase-specific bullet — load-bearing concerns to surface>
+- <phase-specific bullet>
+- **Default lens:** `<lens slug>` — "<skeptical question>"
+- **Deep-only business-panel lenses:** <one or more named thinkers, nested as sub-bullets if multiple>
+
+**Work (after approval):** <what the skill produces, referencing the Output Structure>
+
+**Refinement (normal+):** "<Socratic refinement question, default: 'What feels wrong, overconfident, or under-explored?'>"
+```
+
+**Flat skills (no phases).** A skill with a single coherent artifact and no natural phase boundaries wraps its entire workflow in one phase block with one up-front Plan Gate. Do not invent phases that don't exist.
+
+**Mode-based skills.** A skill that exposes user-facing modes (e.g., `--phase {1|2|all}`, `--mode {new|update|auto}`, `--op {init|add|edit|remove}`) treats each mutating mode as a phase requiring its own Plan Gate. Read-only modes are exempt; programmatic/primitive-call modes can defer the gate to the calling skill if its plan covers the mutation.
+
+### 2. `--depth {fast|normal|deep}` parameter (default: `normal`)
+
+Every deliverable-producing skill accepts a depth flag in `$ARGUMENTS`. **Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+**`--depth fast`** — Lighter research effort; minimal `AskUserQuestion` use within Plan Gates (skip the "Ask unknowns first" step only if there are no unknowns); lighter thinking-lens invocations; skip business-panel-lens prompts; single end-of-flow refinement (not per-phase); collaborative final review.
+
+**`--depth normal`** (default) — Full research; Plan Gate "Ask unknowns first" step uses 3–4 `AskUserQuestion` calls clustering on framing, assumptions, scope; explicit research integration where claims need grounding; thinking-lens invocations at decision points; Socratic refinement loop after each phase; collaborative final review.
+
+**`--depth deep`** — Everything in normal *plus*: business-panel-lens prompts at synthesis (1–2 most-relevant thinkers per phase from the 7-thinker panel — see § Business-panel lenses below); more aggressive research (consider invoking the `deep-research` agent for complex domains); mandatory explicit invocation of all relevant thinking lenses; propose `deep-research` agent involvement at any Plan Gate where domain complexity warrants.
+
+### 3. `## Methodology` section
 
 Each skill includes a brief Methodology section that references this pattern doc and names the *specific* lenses, research sources, and refinement points for its domain. It does not need to restate the pattern in full — point to this doc.
 
-### 3. Discovery preambles (skill-specific Socratic questions)
+### 4. Discovery preambles (skill-specific Socratic questions)
 
-For each phase / major step in the skill, write 2–4 Socratic questions that probe what's known vs. assumed, what's load-bearing, what feels uncertain. Cluster them tightly and only ask about *load-bearing* assumptions. Use `AskUserQuestion` to surface them.
+Discovery preambles feed the Plan Gate's "Ask unknowns first" step. For each phase / major step in the skill, write 2–4 Socratic questions that probe what's known vs. assumed, what's load-bearing, what feels uncertain. Cluster them tightly and only ask about *load-bearing* assumptions. Use `AskUserQuestion` to surface them. Their answers become inputs to the `ExitPlanMode` call that follows.
 
 Good Socratic questions for this library tend to:
 
@@ -50,7 +94,7 @@ Good Socratic questions for this library tend to:
 - Test for genericness ("would swapping the company name break this?")
 - Surface who-disagrees-and-why ("would the team's most skeptical engineer push back?")
 
-### 4. Thinking-lens invocations at decision points
+### 5. Thinking-lens invocations at decision points
 
 Don't rely solely on auto-fire. Explicitly call out when each lens fires within the skill body:
 
@@ -60,7 +104,7 @@ Don't rely solely on auto-fire. Explicitly call out when each lens fires within 
 - `map-system-effects` — when tradeoffs, growth dynamics, or feedback loops matter
 - `brainstorm-options` — when option-generation needs at least 3 dimensions before collapsing
 
-### 5. Research integration
+### 6. Research integration
 
 Where claims need grounding, name the research step explicitly:
 
@@ -70,7 +114,7 @@ Where claims need grounding, name the research step explicitly:
 
 **Numbers without sources or confidence labels are placeholders, not estimates.**
 
-### 6. Socratic refinement loop
+### 7. Socratic refinement loop
 
 After each phase or major step produces a draft, the agent pauses and asks the caller:
 
@@ -78,7 +122,7 @@ After each phase or major step produces a draft, the agent pauses and asks the c
 
 The agent invites redirection before proceeding. The skills that barrel forward without this loop produce technically-correct outputs that nobody trusts.
 
-### 7. Business-panel lenses (deep mode)
+### 8. Business-panel lenses (deep mode)
 
 The 7-thinker business panel (from `/jbg:business-panel`):
 
@@ -92,7 +136,7 @@ The 7-thinker business panel (from `/jbg:business-panel`):
 
 In `--depth deep`, each phase invokes 1–2 of these as a single-thinker lens (e.g., "Porter would ask: where in the value chain do you actually capture value?"). Match the thinker to the phase's concern. Don't run the full panel — for that, the caller follows up with `/jbg:business-panel`.
 
-### 8. Final collaborative review
+### 9. Final collaborative review
 
 Before writing the synthesis report file (or producing the final artifact), the agent summarizes the load-bearing claims and asks:
 
@@ -100,7 +144,7 @@ Before writing the synthesis report file (or producing the final artifact), the 
 
 Don't barrel into the file write.
 
-### 9. Log usage
+### 10. Log usage
 
 Append a single line to `game-design/.skill-usage-log.md` per the **Usage Log Entry block** in `STANDARD-METADATA.md`:
 
@@ -159,7 +203,7 @@ Q3: Does each specialist genuinely own a DISTINCT SECTION such that
 
 ### Pattern B workflow — required gates
 
-Pattern B threads three mandatory gates into the skill's existing workflow without disrupting its Socratic backbone:
+Pattern B threads four mandatory gates into the skill's existing workflow without disrupting its Socratic backbone. **The Plan Gate Protocol (§ Required additions #1) is the outermost gate — Pattern B's roster confirmation and dispatch happen *inside* an already-approved phase plan.**
 
 **Roster confirmation gate (after existing discovery preamble, before phase work):** Skill announces:
 
@@ -176,6 +220,8 @@ Proceed / modify roster / switch to sequential / skip orchestration / abort?
 Caller can: confirm / add / remove / swap / change dispatch shape / skip / abort. **Phase 2 always offers a "skip orchestration" option** (pure Pattern B skills warn that skipping degrades artifact quality; Pattern A+B hybrids offer it cleanly). If proposed combined roster exceeds 10 agents, skill MUST explicitly call this out and ask the caller to confirm contextual necessity.
 
 **Question batching gate (after agent dispatch returns, before synthesis):** Skill collects all Open Questions from all agents and surfaces them to the caller in batched `AskUserQuestion`(s). **Skill never auto-aborts on question volume** — the caller decides: answer / reduce scope / swap agents / re-dispatch / abort.
+
+**Plan Gate inheritance gate:** Every dispatched agent operates under the Plan Gate Protocol. The orchestrating skill either (a) wraps the dispatch inside an already-approved plan that explicitly covers dispatch shape and what each agent will produce, or (b) requires each dispatched agent to run its own Plan Gate before producing artifact-level work. Option (a) is the default — the orchestrator's phase plan covers the roster, dispatch shape, and per-agent scope, so individual agents don't each re-gate. Option (b) applies only when an agent has substantial independent decision authority within its section.
 
 **Output requirement (in the synthesis report):** Output artifact includes:
 - `## Contributing Agents` — which agents contributed, what each emphasized, who was proposed but skipped (and why)
@@ -210,7 +256,7 @@ This contract is the load-bearing mechanism for "subagents surface questions bac
 
 ### Depth-flag interaction
 
-- **`--depth fast`** — suppresses Pattern B orchestration entirely (single-lens run via skip-orchestration). The skill still runs its existing fast-mode workflow.
+- **`--depth fast`** — suppresses Pattern B orchestration entirely (single-lens run via skip-orchestration). The skill still runs its existing fast-mode workflow. **The Plan Gate Protocol still applies** — `fast` reduces dispatch count and research effort, not gate enforcement.
 - **`--depth normal`** — triggers Pattern B with Default roster only.
 - **`--depth deep`** — triggers Default + skill-proposed context-derived candidates (still subject to caller approval at the roster gate).
 

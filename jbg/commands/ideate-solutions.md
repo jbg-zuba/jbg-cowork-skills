@@ -1,5 +1,5 @@
 ---
-description: "Takes an Opportunity from the OST and generates 3–5 candidate Solutions, each with a hypothesis seed (XYZ form: 'If we ship X, then Y population will Z'). Forces divergence across at least 2 dimensions (e.g., direct fix / system-level fix / sidestep) so the team isn't anchored on the first idea. Light fit-check against GCD pillars, audience, and existing systems; recommends top 1–2 candidates for further pressure-testing via `explore-design-idea` or experiment design via `design-experiments`. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op add --layer solution` per chosen candidate) or added to the tree via `explore-ost`. Use when an Opportunity is in the OST and the team needs candidate Solutions to consider — *before* committing to one. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md."
+description: "Takes an Opportunity from the OST and generates 3–5 candidate Solutions, each with a hypothesis seed (XYZ form: 'If we ship X, then Y population will Z'). Forces divergence across at least 2 dimensions (e.g., direct fix / system-level fix / sidestep) so the team isn't anchored on the first idea. Light fit-check against GCD pillars, audience, and existing systems; recommends top 1–2 candidates for further pressure-testing via `explore-design-idea` or experiment design via `design-experiments`. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op add --layer solution` per chosen candidate) or added to the tree via `explore-ost`. Use when an Opportunity is in the OST and the team needs candidate Solutions to consider — *before* committing to one. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md."
 ---
 
 # Ideating Solutions for an Opportunity
@@ -49,28 +49,61 @@ Ideate-Solutions Progress for [slug] / [opportunity-id]:
 - [ ] Output written
 ```
 
-### Step 1 — Confirm the Opportunity
+---
 
-Read the Opportunity (from OST node or direct input). Surface to the caller:
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
+### Phase 1: Opportunity Confirmation & Divergent Generation
+
+**Objective:** Lock the Opportunity framing, run the JTBD/alternatives discovery preamble, then generate 3–5 candidate Solutions across ≥2 dimensions with a hypothesis seed for each.
+
+**Plan must cover:**
+- Opportunity source (OST node ID vs. direct statement) and parent Outcome
+- Caller's Opportunity confidence (H/M/L) and whether to proceed if Low
+- JTBD framing, player's current alternative, what success concretely looks like
+- Reference-game patterns the caller wants anchored against
+- Which divergence dimensions to force (direct / system / sidestep / pivot / reframe)
+- Hypothesis seed shape: population, behavior change, Outcome-metric linkage
+- **Default lens:** `council-rams` — "Have we generated candidates across ≥2 truly different dimensions, or are these all flavors of the same idea?"
+
+**Work (after approval):**
+
+*Confirm the Opportunity.* Read the Opportunity (from OST node or direct input). Surface to the caller:
 - Opportunity statement (customer-framed: "I struggle to..." or "I wish I could...")
 - Parent Outcome (so candidate Solutions can be evaluated for whether they actually serve the Outcome)
 - Confidence level on the Opportunity (`H` / `M` / `L`)
 
 If confidence is `L`, flag: "This Opportunity is low-confidence. Solutions ideated against a soft Opportunity may target the wrong thing. Continue, or surface more evidence first via `signal-triage` / `assumption-mapping`?"
 
-### Step 2 — Discovery preamble (JTBD + alternatives)
-
-Ask via `AskUserQuestion`:
+*Discovery preamble (JTBD + alternatives).* Ask via `AskUserQuestion` (if not already covered in the plan):
 - *What job is the player hiring the game to do, that this Opportunity blocks? (Christensen JTBD)*
 - *What's the player's current alternative — what do they do when this Opportunity isn't addressed? Quit? Tolerate? Workaround?*
 - *What does success look like? Concretely — not "they're happier" but "they take action X within Y minutes after Z."*
 - *Are there existing patterns in reference games that already solve a similar Opportunity? Naming them anchors honest ideation.*
 
-These answers inform candidate generation in Step 3.
-
-### Step 3 — Generate 3–5 candidate Solutions across ≥2 dimensions
-
-Force divergence. Generate candidates across at least 2 of these dimensions:
+*Generate 3–5 candidate Solutions across ≥2 dimensions.* Force divergence. Generate candidates across at least 2 of these dimensions:
 
 - **Direct fix** — solve the Opportunity head-on with the obvious feature
 - **System-level fix** — solve a class of related Opportunities by changing an underlying system
@@ -85,9 +118,7 @@ For each candidate:
 
 If only one candidate emerges naturally, push harder: "What's the version of this that an engineer would propose? A community manager? An economy designer? A player who hates this kind of solution?" Use `council-rams` thinking lens.
 
-### Step 4 — Seed a hypothesis for each candidate
-
-Hypothesis seed format: **"If we ship [Solution], then [Y population] will [Z behavior change], measured by [metric or proxy]."**
+*Seed a hypothesis for each candidate.* Hypothesis seed format: **"If we ship [Solution], then [Y population] will [Z behavior change], measured by [metric or proxy]."**
 
 Each hypothesis seed should be:
 - **Specific about the population** — not "users," but "first-match players who quit before round 2"
@@ -96,9 +127,24 @@ Each hypothesis seed should be:
 
 The hypothesis seed is *not* an experiment spec — it's the testable claim. Experiment design (sample size, kill criteria, etc.) happens downstream in `design-experiments`.
 
-### Step 5 — Light fit-check per candidate
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored about this candidate set — are these genuinely divergent, or just rebranded versions of the first idea?"
 
-For each candidate, surface:
+---
+
+### Phase 2: Fit-Check & Recommendation
+
+**Objective:** Run a light fit-check on each candidate against pillars / audience / systems / risk, then recommend the top 1–2 with hand-off paths.
+
+**Plan must cover:**
+- GCD pillars, target audience, existing systems the candidates touch
+- Recommendation pattern (direct+system / safe+bold / address+reframe / other)
+- Hand-off routes per candidate (pressure-test / design-experiments / add to OST)
+- Critical inputs from Phase 1: locked candidate set + hypothesis seeds
+- **Default lens:** `council-kahneman` — "Are we recommending these candidates because the fit-check earns it, or because they're the ones the team already wanted?"
+
+**Work (after approval):**
+
+*Light fit-check per candidate.* For each candidate, surface:
 - **Pillar fit** — does it advance / undermine / not-touch the GCD pillars?
 - **Audience fit** — does it match the target audience's tolerance, expectation, or surprise threshold?
 - **System fit** — what existing systems does it touch? Does it require a new system?
@@ -106,9 +152,7 @@ For each candidate, surface:
 
 This is a fit-check, not a deep pressure-test. For deep pressure-testing of the chosen candidate(s), hand off to `explore-design-idea`.
 
-### Step 6 — Recommend top 1–2
-
-Pick 1–2 candidates to recommend, with reasoning. Common patterns:
+*Recommend top 1–2.* Pick 1–2 candidates to recommend, with reasoning. Common patterns:
 
 - **One direct + one system-level** — gives the team a tactical choice and a strategic choice
 - **One safe + one bold** — gives a baseline and a high-upside option
@@ -119,9 +163,23 @@ Recommend a hand-off path per candidate:
 - "**Test this directly:** route to `design-experiments` if the hypothesis is testable as-is"
 - "**Add to OST as 'proposed':** route to `explore-ost` Solution-layer add or `opportunity-solution-tree --op add --layer solution`"
 
-### Step 7 — Write the output
+**Refinement (normal+):** "Of the 5 candidates, which one would the team be most upset to lose if we cut to top 2? Of the recommended top 2, which one would you most regret if it failed silently?"
 
-Output file: `claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md`.
+---
+
+### Phase 3: Output
+
+**Objective:** Write the candidate-solutions file to `claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md`.
+
+**Plan must cover:**
+- Final candidate set + recommended top 1–2 from Phase 2
+- Output path confirmation
+- Open Questions captured for downstream skills
+- Any disagreements surfaced during agent consult (if Pattern B was run)
+
+**Work (after approval):** Write the output file per the format below.
+
+**Final review (normal+):** Summarize the recommended candidates + the strongest disagreement (if any) and confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
@@ -221,9 +279,10 @@ Default roster: 3 dispatches. Default + all context-derived: 9. Below the >10 co
 
 ### Workflow gates added by this protocol
 
-1. **Roster confirmation gate** — fires after Step 2 (discovery preamble) and before Step 3 (candidate generation). Mandatory `AskUserQuestion` proposing Default roster + context-derived adds, dispatch shape, and the skip-orchestration option.
-2. **Open Question batching gate** — fires between agent return and Step 6 (recommendation). Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the solutions file includes:
+1. **Roster confirmation gate** — fires after the Phase 1 discovery-preamble portion and before candidate generation. Mandatory `AskUserQuestion` proposing Default roster + context-derived adds, dispatch shape, and the skip-orchestration option.
+2. **Open Question batching gate** — fires between agent return and Phase 2 recommendation. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the solutions file includes:
    - `## Contributing Agents` — which agents proposed which candidates
    - `## Points of Disagreement` (when surfaced) — common location: `game-designer` favors a system-level fix; `head-of-product` favors a direct fix that ships sooner. Capture so the caller's choice is informed.
 
@@ -233,13 +292,15 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
 - **fast** — minimal discovery (one `AskUserQuestion` if Opportunity context is unclear); single-lens (game-designer); skip Pattern B; produce 3 candidates with brief fit-check; recommend 1
-- **normal** (default) — full discovery preamble (Step 2), Pattern B agent consult, 3–5 candidates across ≥2 dimensions, hypothesis seeds + fit-check per candidate, recommend top 1–2 with reasoning
+- **normal** (default) — full discovery preamble, Pattern B agent consult, 3–5 candidates across ≥2 dimensions, hypothesis seeds + fit-check per candidate, recommend top 1–2 with reasoning
 - **deep** — everything in normal plus business-panel-lens prompts at synthesis (Christensen JTBD on whether each candidate maps to a player job; Ries on whether each candidate's hypothesis is testable cheaply)
 
 ### Thinking lenses (normal+)
 
-- `council-rams` is the natural lens at Step 3 — explicitly invoke it to generate across ≥2 dimensions
+- `council-rams` is the natural lens for Phase 1's candidate-generation work — explicitly invoke it to generate across ≥2 dimensions
 - `council-feynman` on the Opportunity — strip "players want X" down to *what unmet need* is underneath; this often reveals candidate Solutions the team hadn't considered
 - `council-kahneman` on candidate ranking — anchoring on the first candidate generated, halo effect from a flashy Solution, sunk-cost on previously-explored ideas
 

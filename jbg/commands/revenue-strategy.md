@@ -1,5 +1,5 @@
 ---
-description: "Three-phase exploratory pipeline answering 'how does this product capture value?' — Phase 1 Strategic Frame (revenue-focused BMC subset OR Lean Canvas — `--canvas {bmc|lean|auto}`), Phase 2 Monetization Models (3–5 candidates with audience fit, unit economics, risks), Phase 3 Pricing Strategy (model selection, tier design, value metric, Van Westendorp price sensitivity). Socratic, research-grounded, depth-tunable: discovery preambles, web-search grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Replaces business-model, lean-canvas, monetization-strategy, and pricing-strategy. Use when designing a business model, generating a Business Model Canvas (BMC), generating a Lean Canvas, exploring monetization options (freemium, subscription, F2P, premium, marketplace, ads), setting pricing strategy, evaluating willingness to pay, or analyzing price elasticity. Supports `--phase {1|2|3|all}` (default: all), `--canvas {bmc|lean|auto}` for Phase 1 (default: auto), and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy_and_market/[slug]-[date].md`."
+description: "Three-phase exploratory pipeline answering 'how does this product capture value?' — Phase 1 Strategic Frame (revenue-focused BMC subset OR Lean Canvas — `--canvas {bmc|lean|auto}`), Phase 2 Monetization Models (3–5 candidates with audience fit, unit economics, risks), Phase 3 Pricing Strategy (model selection, tier design, value metric, Van Westendorp price sensitivity). Socratic, research-grounded, depth-tunable: discovery preambles, web-search grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. Replaces business-model, lean-canvas, monetization-strategy, and pricing-strategy. Use when designing a business model, generating a Business Model Canvas (BMC), generating a Lean Canvas, exploring monetization options (freemium, subscription, F2P, premium, marketplace, ads), setting pricing strategy, evaluating willingness to pay, or analyzing price elasticity. Supports `--phase {1|2|3|all}` (default: all), `--canvas {bmc|lean|auto}` for Phase 1 (default: auto), and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy_and_market/[slug]-[date].md`."
 ---
 
 # Revenue Strategy
@@ -60,19 +60,43 @@ If the slug is missing, ask once before starting.
 
 ## Depth parameter
 
-- **`--depth fast`** → minimal discovery; one `AskUserQuestion` only if critical input is missing; skip business-panel-lens prompts; lighter thinking-lens invocations; produce draft, single review at end
-- **`--depth normal`** (default) → discovery preamble per phase (3–4 `AskUserQuestion` calls), explicit research, thinking-lens invocations, Socratic refinement loop before locking each phase, collaborative final review
-- **`--depth deep`** → everything in normal plus business-panel-lens prompts at synthesis (1–2 most-relevant thinkers per phase), more aggressive research (consider `deep-research` agent), mandatory explicit invocation of all relevant thinking lenses
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **`--depth fast`** → lighter research effort; skip business-panel-lens prompts; lighter thinking-lens invocations; produce draft with a single review at the end (not per-phase refinement)
+- **`--depth normal`** (default) → full research; thinking-lens invocations at phase decision points; per-phase refinement loop ("what feels wrong, overconfident, or under-explored?"); collaborative final review
+- **`--depth deep`** → everything in normal plus: business-panel-lens prompts at synthesis (1–2 most-relevant thinkers per phase); more aggressive research (consider `deep-research` agent); propose `deep-research` agent involvement at each Plan Gate where domain complexity warrants it; mandatory explicit invocation of all relevant thinking lenses
 
 ## Methodology
 
 This skill is exploratory. The agent works *with* the caller, not just *for* them.
 
-**Discovery (Socratic).** Each phase opens with `AskUserQuestion` calls probing what's known vs. assumed. Cluster tightly (3–4 max per phase) on load-bearing assumptions.
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+### Supporting methodology (applied within each phase after gate approval)
 
 **Research (when claims need grounding).** Web search for genre/platform monetization patterns, competitive pricing, willingness-to-pay benchmarks. For complex domains, invoke `deep-research`. Cite sources, label H/M/L confidence.
 
-**Thinking lenses (explicit invocations).** Pull in lenses at decision points called out below.
+**Thinking lenses (explicit invocations).** Pull in lenses at decision points called out in each phase below.
 
 **Socratic refinement loop.** After each phase produces a draft, pause and ask: "What feels wrong, overconfident, or under-explored?"
 
@@ -114,7 +138,8 @@ Default roster: 3 agent dispatches per orchestrating phase = ~3–9 across the f
 
 1. **Roster confirmation gate** — fires after the Phase 1 discovery preamble and before agent dispatch. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and synthesis. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule). Caller decides whether to answer / reduce scope / swap agents / abort.
-3. **Output requirements** — the synthesis report includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the synthesis report includes:
    - `## Contributing Agents` — which agents contributed per phase, what each emphasized, who was proposed but skipped (and why)
    - `## Points of Disagreement` (when productive disagreement surfaced) — common locations: economy-designer vs live-ops-designer on F2P-vs-premium tradeoffs; live-ops-designer vs head-of-product on monetization ethics; creative-director vs economy-designer on how aggressive monetization can be without breaking pillars.
 
@@ -135,77 +160,73 @@ Revenue Strategy for [slug]:
 
 ### Phase 1 — Strategic Frame
 
-**Goal:** Sketch the business shape so monetization and pricing have a frame.
+**Objective:** Sketch the business shape so monetization and pricing have a frame.
 
-**Discovery preamble (normal+).** Ask via `AskUserQuestion`:
-- *Which BMC blocks are you actually free to design for this product, vs inheriting from Jackbox defaults? Be honest — the inherited ones don't need to be re-litigated.*
-- *Is your structural cost position (low-cost vs unique-value) a deliberate choice, or just where the team ended up? If it's drift, what's the actual position you'd defend?*
-- *For the canvas mode (BMC subset vs Lean Canvas): which stage is this project in — established/refining (BMC) or hypothesis-testing/new (Lean)? If unclear, what makes it ambiguous?*
-- *What's the value proposition you'd defend if a player asked "why this game over the alternative?"*
+**Plan must cover:**
+- Which BMC blocks are actually free to design for this product vs. inherited from Jackbox defaults (inherited blocks don't need re-litigation, but they do need explicit acknowledgment)
+- Whether the structural cost position (low-cost vs. unique-value) is a deliberate choice or drift, and what position the caller would actually defend
+- Which canvas mode fits: established/refining (BMC subset) or hypothesis-testing/new (Lean Canvas), and what makes it ambiguous if it is
+- What value proposition the caller would defend if a player asked "why this game over the alternative?"
+- What prior context exists (market-segment-research ICP, competitor pricing data, willingness-to-pay surveys, prior revenue strategy docs) that should feed into the frame
+- Whether there are organizational constraints on revenue model (platform agreements, publisher terms, brand commitments) that narrow the solution space before analysis begins
+- What the caller's honest assessment is of the cost structure: what's fixed, what scales, where the team has visibility vs. where costs are estimated
+- Research sources: BMC/Lean Canvas examples in the genre, prior `market-segment-research` for Customer Segments and Value Propositions
+- **Default lens:** `council-feynman` on the value prop — "Strip analogies; what is the player actually getting? Where would `council-socrates` push back on 'inherited' blocks — even inherited assumptions are sometimes wrong for *this* product — and where is `council-kahneman` warning that the team misreads its own cost position?"
+- **Deep-only business-panel lenses:**
+  - Porter (5 forces / value chain) — "Where in the value chain do you actually capture value? Where does it leak to platform/publisher/audience?"
+  - Drucker (customer focus) — "If you described your customer in one sentence, would the team agree? Disagree?"
 
-**Research integration (normal+).** Web search for BMC / Lean Canvas examples in the genre. Pull from prior `market-segment-research` for Customer Segments and Value Propositions.
+**Work (after approval):** BMC revenue-focused subset OR full Lean Canvas, with inherited blocks noted (BMC mode) or all 9 blocks specified (Lean mode).
 
-**Thinking lenses (normal+).**
-- `council-feynman` on the value prop — strip analogies; what is the player actually getting?
-- `council-socrates` on inherited blocks — even "inherited" assumptions are sometimes wrong for *this* product
-- `council-kahneman` on cost position — teams often misread their own positioning
-
-**Business-panel lenses (deep).**
-- *Porter (5 forces / value chain):* "Where in the value chain do you actually capture value? Where does it leak to platform/publisher/audience?"
-- *Drucker (customer focus):* "If you described your customer in one sentence, would the team agree? Disagree?"
-
-**Content to produce:** BMC revenue-focused subset OR full Lean Canvas, with inherited blocks noted (BMC mode) or all 9 blocks specified (Lean mode).
-
-**Refinement loop (normal+).** "Of the blocks here, which one are you least certain about?"
+**Refinement (normal+):** "Of the blocks here, which one are you least certain about?"
 
 ### Phase 2 — Monetization Models
 
-**Goal:** Brainstorm 3–5 distinct revenue model options, recommend 1–2 to validate first.
+**Objective:** Brainstorm 3–5 distinct revenue model options, recommend 1–2 to validate first.
 
-**Discovery preamble (normal+).** Ask via `AskUserQuestion`:
-- *Which monetization model do you instinctively avoid? Why — taste, ethics, competitive concern, or something else?*
-- *Which model would players choose if asked outright? (Note: that's often not the right answer — but worth knowing.)*
-- *If Jackbox had to pivot to live-service tomorrow, which model would fit this product best? Why isn't that the model now?*
-- *What's the unit economics threshold (LTV/CAC, gross margin, break-even timeline) below which the model doesn't work for this team?*
+**Plan must cover:**
+- Which monetization models the caller instinctively avoids, and why (taste, ethics, competitive concern, or something else — the avoidance logic reveals constraints the analysis needs to respect or challenge)
+- Which model players would choose if asked outright (often not the right answer, but worth knowing as a baseline)
+- If Jackbox had to pivot to live-service tomorrow, which model would fit this product best, and why that isn't the model now
+- What unit economics threshold (LTV/CAC, gross margin, break-even timeline) makes a model non-viable for this team
+- How Phase 1's strategic frame constrains the model options — which models are structurally incompatible with the canvas blocks?
+- What the caller's ethical boundaries are on monetization (loot boxes, FOMO mechanics, pay-to-win, aggressive time-gating) — these are constraints, not afterthoughts
+- Whether the team has shipped a different monetization model before and what they learned from it
+- What the caller knows about the audience's price sensitivity and spending patterns in this genre
+- Research sources: genre monetization patterns, F2P/battle-pass/cosmetics-shop benchmarks; for party-game-specific monetization (premium-with-packs is historical default but live-service variants are emerging), flag whether `deep-research` is needed for Jackbox-adjacent patterns
+- **Default lens:** `council-kahneman` on model preferences — "Teams default to what they've shipped, not necessarily what fits this product. Where would `council-feynman` challenge each unit-economics multiplier independently?"
+- **Deep-only business-panel lenses:**
+  - Christensen (JTBD-aligned monetization) — "Does the model align with the job the player is hiring this game to do? Or does it interrupt the job?"
+  - Kim & Mauborgne (value innovation) — "Is there a model that breaks the current cost-vs-value tradeoff in this category?"
+  - Ries (validated learning) — "Which model has the cheapest experiment to validate? Run that one first."
 
-**Research integration (normal+).** Web search for genre monetization patterns, F2P / battle-pass / cosmetics-shop benchmarks. For party-game-specific monetization (which is unusual — premium-with-packs is the historical default but live-service variants are emerging), invoke `deep-research` for current Jackbox-adjacent patterns.
+**Work (after approval):** 3–5 model cards (skip non-fitting models). For each: mechanics for this product, audience fit, unit economics estimate (H/M/L), risks, competitive position, validation experiment. Recommend 1–2 to test first.
 
-**Thinking lenses (normal+).**
-- `council-kahneman` on model preferences — teams default to what they've shipped, not necessarily what fits this product
-- `council-feynman` on unit economics — challenge each multiplier independently
-
-**Business-panel lenses (deep).**
-- *Christensen (JTBD-aligned monetization):* "Does the model align with the job the player is hiring this game to do? Or does it interrupt the job?"
-- *Kim & Mauborgne (value innovation):* "Is there a model that breaks the current cost-vs-value tradeoff in this category?"
-- *Ries (validated learning):* "Which model has the cheapest experiment to validate? Run that one first."
-
-**Content to produce:** 3–5 model cards (skip non-fitting models). For each: mechanics for this product, audience fit, unit economics estimate (H/M/L), risks, competitive position, validation experiment. Recommend 1–2 to test first.
-
-**Refinement loop (normal+).** "Of these models, which recommendation would the team's most cynical critic push back on hardest? What's their best argument?"
+**Refinement (normal+):** "Of these models, which recommendation would the team's most cynical critic push back on hardest? What's their best argument?"
 
 ### Phase 3 — Pricing Strategy
 
-**Goal:** Pick one model and price it tactically.
+**Objective:** Pick one model and price it tactically.
 
-**Discovery preamble (normal+).** Ask via `AskUserQuestion`:
-- *What price point would you defend in front of your most cynical critic? Why that price and not 50% lower or higher?*
-- *What would players feel paying double the planned price? Half? Free? Each tells you something about the price-value relationship.*
-- *Is pricing here a one-shot commitment (premium-with-packs) or iterative (live-service / F2P)? The answer changes everything about how confident the price needs to be at launch.*
-- *What competitor pricing has been most informative — not because you're matching it, but because it reveals what the market expects?*
+**Plan must cover:**
+- What price point the caller would defend in front of their most cynical critic, and why that price rather than 50% lower or higher
+- What players would feel paying double the planned price, half, or free (each reveals something about the price-value relationship)
+- Whether pricing is a one-shot commitment (premium-with-packs) or iterative (live-service/F2P) — this changes how confident the price needs to be at launch
+- What competitor pricing has been most informative, not because the caller is matching it, but because it reveals market expectations
+- Which monetization model from Phase 2 the caller wants to price (or whether this is still contested — if so, the gate should resolve it before pricing work begins)
+- Whether the caller has any willingness-to-pay data (surveys, prior launches, A/B tests, analogous products) or whether all WTP estimates will be inferred
+- What platform pricing constraints apply (minimum prices, regional pricing norms, platform fee structures, bundle requirements)
+- Whether there are tiers/SKUs the caller is already committed to vs. open to designing from scratch
+- What the caller's risk tolerance is on launch pricing: conservative (lower price, iterate up) vs. aggressive (higher price, discount if needed)
+- Research sources: competitor pricing tiers + what's included, genre pricing conventions, platform/regional pricing norms; if pricing data is sparse, flag whether `deep-research` is needed; state whether Van Westendorp will be estimated or based on actual survey data
+- **Default lens:** `council-socrates` on willingness-to-pay estimates — "These are often the most overconfident numbers in the analysis. Where is `council-kahneman` flagging that anchoring bias has the team converging on a familiar price point?"
+- **Deep-only business-panel lenses:**
+  - Porter (competitive pricing) — "Where in the price-value matrix are you sitting? Is that where you want to be, or where you ended up?"
+  - Ries (pricing experiments) — "What's the cheapest way to validate willingness-to-pay before commit?"
 
-**Research integration (normal+).** Web search for competitor pricing tiers + what's included, genre pricing conventions, current platform/regional pricing norms. If pricing data is sparse, use `deep-research` for nuanced market intelligence.
+**Work (after approval):** Pricing model selection, tier design (if applicable), value metric, competitive map, Van Westendorp findings (or estimation method if no survey), experiment plan, recommendation table.
 
-**Thinking lenses (normal+).**
-- `council-socrates` on willingness-to-pay estimates — these are often the most overconfident numbers in the analysis
-- `council-kahneman` — anchoring bias makes the team converge on a familiar price point
-
-**Business-panel lenses (deep).**
-- *Porter (competitive pricing):* "Where in the price-value matrix are you sitting? Is that where you want to be, or where you ended up?"
-- *Ries (pricing experiments):* "What's the cheapest way to validate willingness-to-pay before commit?"
-
-**Content to produce:** pricing model selection, tier design (if applicable), value metric, competitive map, Van Westendorp findings (or estimation method if no survey), experiment plan, recommendation table.
-
-**Refinement loop (normal+).** "If we got 6 months post-launch and revenue was 60% of plan — would the issue be the price point or the model? Why?"
+**Refinement (normal+):** "If we got 6 months post-launch and revenue was 60% of plan — would the issue be the price point or the model? Why?"
 
 ## Synthesis report
 
@@ -265,12 +286,14 @@ Structure:
 
 ## Anti-patterns
 
-- Skipping discovery preambles in normal/deep mode
+- Skipping or compressing Plan Gates in normal/deep mode — the gate is where assumptions get caught
+- Starting research or analysis before the caller approves the plan
 - Producing a BMC or Lean Canvas with empty or generic blocks
 - Phase 2 brainstorm with all 8 standard models forced — bloat
 - A pricing recommendation without competitive context
 - Reporting unit economics without source or confidence labels
 - Skipping the refinement loop and barreling forward
+- Asking questions the agent could answer through research — flag those for the research plan instead
 - Skipping `/jbg:business-panel` review for high-stakes monetization shifts (live-service pivot, new platform, new IP)
 - Treating pricing as a one-shot decision
 

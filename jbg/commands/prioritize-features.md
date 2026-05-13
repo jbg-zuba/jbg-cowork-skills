@@ -1,5 +1,5 @@
 ---
-description: "Scores and ranks a backlog of candidate items (features, opportunities, ideas) using a selected prioritization framework — defaults to Jackbox's design-tier 4-axis (Player Value × Strategic Fit × Design Complexity × Risk); supports `--framework {4-axis|opportunity-score|ICE|RICE}` for active rubric-swap. Documents 5 additional reference frameworks (Kano, MoSCoW, Eisenhower, Impact vs Effort, Risk vs Reward, Weighted Decision Matrix) for manual application. Use when the user has a list of candidate items to triage, needs to scope what goes into the next release, or wants a structured comparison across competing items. Outputs a markdown report to game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill has a built-in Step 4 sanity check; `--depth` controls upstream discovery and downstream stress-testing of the cut line."
+description: "Scores and ranks a backlog of candidate items (features, opportunities, ideas) using a selected prioritization framework — defaults to Jackbox's design-tier 4-axis (Player Value × Strategic Fit × Design Complexity × Risk); supports `--framework {4-axis|opportunity-score|ICE|RICE}` for active rubric-swap. Documents 5 additional reference frameworks (Kano, MoSCoW, Eisenhower, Impact vs Effort, Risk vs Reward, Weighted Decision Matrix) for manual application. Use when the user has a list of candidate items to triage, needs to scope what goes into the next release, or wants a structured comparison across competing items. Outputs a markdown report to game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill has a built-in sanity check; `--depth` controls upstream discovery and downstream stress-testing of the cut line."
 ---
 
 # Prioritizing a Backlog
@@ -291,7 +291,8 @@ Default roster: 3 dispatches. Default + all context-derived: 8. Below the >10 co
 
 1. **Roster confirmation gate** — fires after framework selection and input confirmation, before per-axis scoring. Mandatory `AskUserQuestion` proposing Default roster + context-derived adds (framework-aware), dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and weighted-composite synthesis. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the prioritization report includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the prioritization report includes:
    - `## Framework Used` — which framework was applied + why (defaulted, requested by user, switched mid-run)
    - `## Contributing Agents` — which agents scored which dimensions
    - `## Points of Disagreement` (when surfaced) — common location: head-of-product (high Strategic/Impact) vs producer (high Risk / low Confidence) on the same item; surface explicitly so the cut-line decision is informed.
@@ -316,9 +317,47 @@ Prioritization Progress for [slug]:
 - [ ] Report written
 ```
 
-### Step 1 — Capture items + framework
+---
 
-For each item, capture:
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
+### Phase 1: Framework Selection & Input Lock
+
+**Objective:** Capture the backlog, lock the framework (default 4-axis), and load framework-specific context (pillars, customer data, capacity, etc.).
+
+**Plan must cover:**
+- Backlog source and minimum-5-items check
+- Framework choice (4-axis default, or opportunity-score / ICE / RICE) and *why this framework fits the data the caller actually has* (avoid Opportunity Score without survey data)
+- Framework-specific context: pillars / audience / Player Fantasy for 4-axis; Importance/Satisfaction survey for Opportunity Score; goal + velocity for ICE; player population + capacity + time period for RICE
+- Constraints: deadline, locked-in stakeholder commitments, risk tolerance
+- Whether any "missing axis" (stakeholder commitment, marketability, strategic option value) should be added upfront
+- **Default lens:** `council-kahneman` — "Are we picking this framework because the data fits, or because it's familiar / fashionable / what we used last time?"
+
+**Work (after approval):**
+
+*Capture items + framework.* For each item, capture:
 
 - **Name** — short, kebab-case is fine
 - **Description** — 1–2 sentences
@@ -328,9 +367,25 @@ If the user has fewer than 5 items, ask whether prioritization is the right tool
 
 If `--framework` is not specified, ask which framework. If user is unsure, walk through the "Choosing a framework" decision table above.
 
-### Step 2 — Score on framework axes
+**Refinement (normal+):** "Is the chosen framework right for the data you have? Is there a missing axis you'd rather declare now than discover during scoring?"
 
-Walk through each item on each axis defined by the selected framework. Always discuss the score with the user:
+---
+
+### Phase 2: Score & Sanity Check
+
+**Objective:** Score each item on the selected framework's axes, compute the composite ranking, and run the sanity check against intuition to catch missing axes.
+
+**Plan must cover:**
+- Critical inputs from Phase 1: locked framework + backlog + constraints
+- Scoring protocol (propose score + rationale, caller confirms or overrides)
+- Composite formula for the selected framework
+- Sanity-check questions to ask after composite (mismatches with gut → missing axis?)
+- Common missing factors to test: stakeholder commitment / dependency unblocking / marketability / strategic option value
+- **Default lens:** `council-kahneman` on scoring — anchoring on first item scored, halo effect, motivated reasoning by author
+
+**Work (after approval):**
+
+*Score on framework axes.* Walk through each item on each axis defined by the selected framework. Always discuss the score with the user:
 
 - State your proposed score with one-sentence rationale
 - Ask the user to confirm or adjust
@@ -338,13 +393,9 @@ Walk through each item on each axis defined by the selected framework. Always di
 
 Do not score in isolation. The user's domain knowledge usually outranks general inference.
 
-### Step 3 — Compute composite ranking
+*Compute composite ranking.* Apply the framework's composite formula. Rank items by composite score, descending.
 
-Apply the framework's composite formula. Rank items by composite score, descending.
-
-### Step 4 — Sanity check
-
-Before locking the ranking, ask the user:
+*Sanity check.* Before locking the ranking, ask the user:
 
 - "Does this ranking match your gut? If not, where is it wrong?"
 - "Is there an item ranked low that you'd be uncomfortable cutting?"
@@ -359,9 +410,26 @@ A mismatch between the score and intuition usually means an axis was scored wron
 
 If a missing factor is structural (recurring across many items), document it as an additional axis with explicit scoring; don't just adjust the rank silently.
 
-### Step 5 — Propose a cut line
+**Refinement (normal+):** "Of the high-ranked items, which one feels over-scored on Strategic Fit / Impact by sympathy? Of the low-ranked items, which one is the team most reluctant to cut?"
 
-Based on constraint context, propose a cut line:
+---
+
+### Phase 3: Cut Line, Risks & Output
+
+**Objective:** Propose the cut line based on constraints, surface risks and dependencies for in-scope items, and write the prioritization report.
+
+**Plan must cover:**
+- Constraint that drives the cut (capacity / deadline / risk tolerance / political)
+- Critical inputs from Phase 2: locked ranking + sanity-checked composite + any added axes
+- How ties at the cut line will be handled (group together, don't split)
+- Dependency-conflict surfacing (items above the line that depend on items below)
+- Risk/Confidence/Complexity flags that require sprint scheduling
+- Output path: `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md`
+- **Default lens:** `council-feynman` on cut-line defense — "If a senior PM defended this ranking to a publisher, would the cut line survive the missing-axis question?"
+
+**Work (after approval):**
+
+*Propose a cut line.* Based on constraint context, propose a cut line:
 
 - "Above this line: in scope for [release / milestone]"
 - "Below this line: deferred to next [release / milestone]"
@@ -369,15 +437,17 @@ Based on constraint context, propose a cut line:
 
 Don't draw the line in the middle of a tie. If two items have the same composite, group them above or below together with a note.
 
-### Step 6 — Surface risks and dependencies
-
-For each item above the cut line:
+*Surface risks and dependencies.* For each item above the cut line:
 
 - Does it depend on another in-scope item?
 - Does it depend on an item *below* the cut line?
 - Does it have a Risk/Confidence/Complexity score that means the brief itself is non-trivial work needing sprint scheduling?
 
 These become inputs to `plan-sprint`.
+
+*Write the report* to `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md` per the Output file format below.
+
+**Final review (normal+):** Summarize the top 3 + the cut-line conflict + the missing axis (if any) + the framework choice and confirm: "Ready to lock, or revise?"
 
 ---
 
@@ -511,12 +581,14 @@ Do not:
 
 ## Exploratory mode (`--depth`)
 
-This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them. The Step 4 sanity check is *already* exploratory; `--depth` controls upstream discovery (constraint-honesty, framework-honesty) and downstream stress-testing of the cut line.
+This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them. The Phase 2 sanity check is *already* exploratory; `--depth` controls upstream discovery (constraint-honesty, framework-honesty) and downstream stress-testing of the cut line.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if constraint context is unclear; condensed Step 4 sanity check; produce ranking, single review at end
-- **normal** (default) — discovery preamble below, full Step 4 sanity-check loop, refinement loop on cut line, collaborative final review
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — minimal discovery; one `AskUserQuestion` if constraint context is unclear; condensed Phase 2 sanity check; produce ranking, single review at end
+- **normal** (default) — discovery preamble below, full Phase 2 sanity-check loop, refinement loop on cut line, collaborative final review
 - **deep** — everything in normal plus aggressive interrogation of "stakeholder commitment" and "marketability" missing-axis candidates, business-panel-lens prompts, consider chaining `/jbg:business-panel` if the ranking will drive a major release decision
 
 ### Discovery preamble (normal+)

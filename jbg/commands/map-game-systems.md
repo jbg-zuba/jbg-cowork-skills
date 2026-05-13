@@ -1,5 +1,5 @@
 ---
-description: "Decomposes a game concept into a system map showing pillar systems, supporting systems, their dependencies, and a recommended design order with risk flags. Use after a Game Concept Document exists, or when the user asks to map design dependencies, identify what to design first, or break a concept into systems. Outputs a markdown file with a Mermaid dependency diagram and prioritized design queue to game-design/system-maps/[slug]-system-map.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Decomposes a game concept into a system map showing pillar systems, supporting systems, their dependencies, and a recommended design order with risk flags. Use after a Game Concept Document exists, or when the user asks to map design dependencies, identify what to design first, or break a concept into systems. Outputs a markdown file with a Mermaid dependency diagram and prioritized design queue to game-design/system-maps/[slug]-system-map.md. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Mapping Game Systems
@@ -77,7 +77,8 @@ Default roster: 3 dispatches. Default + all context-derived: 10 (at the >10 gate
 
 1. **Roster confirmation gate** — fires after the existing GCD-location check and before decomposition. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds (matched to systems mentioned in the GCD), dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and dependency-graph synthesis. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the system map includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the system map includes:
    - `## Contributing Agents` — which agents contributed, what each emphasized
    - `## Points of Disagreement` (when surfaced) — common location: technical-director vs game-designer on whether a "supporting system" is actually a critical foundation that must be designed earlier in the order.
 
@@ -96,15 +97,50 @@ System Map Progress for [slug]:
 - [ ] File written
 ```
 
-### Step 1 — Locate or capture the concept
+---
 
-If `game-design/concepts/[slug]-concept.md` exists: read it, extract the Pillars section, and confirm the pillar list with the user.
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
+### Phase 1: System Decomposition
+
+**Objective:** Locate or capture the concept, extract pillar systems from the GCD, and identify the supporting systems that serve them.
+
+**Plan must cover:**
+- Whether the GCD exists at `game-design/concepts/[slug]-concept.md` or premise is captured inline
+- Pillar list source and whether the caller wants to confirm/edit before extraction
+- Cap on supporting systems (default ~10–12) and which cross-cutting systems (save / UI / audio / settings / accessibility) are in-scope
+- Any "supporting systems" the caller suspects might actually be hidden pillars
+- **Default lens:** `council-feynman` on pillar definitions — "Strip 'this is a pillar' down to the player-fantasy element it serves. If the link is decorative, it's not a pillar."
+
+**Work (after approval):**
+
+*Locate or capture the concept.* If `game-design/concepts/[slug]-concept.md` exists: read it, extract the Pillars section, and confirm the pillar list with the user.
 
 If not: ask "Do you want to run `brainstorm-game-concept` first, or proceed with a quick verbal premise?" If proceeding inline: capture premise + 3–5 pillar names in 2 minutes of dialogue. Flag in the output that no GCD reference exists.
 
-### Step 2 — Extract pillar systems
-
-Pillar systems come directly from the GCD's Section 4 (Core System Pillars). They are non-negotiable — the game cannot exist without them.
+*Extract pillar systems.* Pillar systems come directly from the GCD's Section 4 (Core System Pillars). They are non-negotiable — the game cannot exist without them.
 
 For each pillar, capture:
 
@@ -112,9 +148,7 @@ For each pillar, capture:
 - **One-line description**
 - **Player Fantasy element it serves**
 
-### Step 3 — Identify supporting systems
-
-Supporting systems exist to serve pillars. Examples: a save system supports persistence; a UI system supports every other system; a tutorial supports onboarding into pillars.
+*Identify supporting systems.* Supporting systems exist to serve pillars. Examples: a save system supports persistence; a UI system supports every other system; a tutorial supports onboarding into pillars.
 
 Ask the user:
 1. "For each pillar, what supporting systems does it require?"
@@ -128,9 +162,24 @@ For each supporting system, capture:
 
 Cap supporting systems at ~10–12 for the first pass. More can be added later.
 
-### Step 4 — Map dependencies
+**Refinement (normal+):** "Of these supporting systems, is any one actually a hidden pillar the GCD didn't name? Is any pillar actually decorative if you strip its fantasy claim?"
 
-For each system (pillar and supporting), ask:
+---
+
+### Phase 2: Dependencies & Risk
+
+**Objective:** Map the dependency graph between systems (surfacing circular dependencies) and assign risk flags to each system.
+
+**Plan must cover:**
+- Critical inputs from Phase 1: locked pillar + supporting-system list
+- How dependencies will be captured (directed `A → B` claims, source of truth)
+- Risk-flag rubric (Low / Medium / High) and the inheritance rules (pillar referenced by 3+ supporting → Medium; pillar in differentiator sentence → Medium; "novel" → High)
+- How to handle circular dependencies (which system gets provisional design, which gets revisited)
+- **Default lens:** `council-meadows` — "Dependencies are a system map. Where does System A's failure cascade into B and C? Those cascades sharpen the risk flags."
+
+**Work (after approval):**
+
+*Map dependencies.* For each system (pillar and supporting), ask:
 
 - "What other systems must exist before this one can be designed?"
 
@@ -138,9 +187,7 @@ Capture as a directed graph: `System A → depends on → System B`.
 
 **Watch for circular dependencies.** If A depends on B and B depends on A, surface it explicitly: "These two systems are circular. One needs to be designed with provisional assumptions about the other, then revisited."
 
-### Step 5 — Assign risk flags
-
-For each system, ask the user to flag risk:
+*Assign risk flags.* For each system, ask the user to flag risk:
 
 - **Low** — well-understood pattern, similar to systems in reference games
 - **Medium** — has some novel aspects, requires playtesting to validate
@@ -152,15 +199,34 @@ If the user is unsure, propose a flag based on:
 - Pillars named in the GCD's differentiator sentence → at least Medium
 - Anything the user described as "novel" or "first of its kind" → High
 
-### Step 6 — Propose design order
+**Refinement (normal+):** "Of the Low-risk flags, which one might be hiding novelty? Of the High-risk flags, which one might be over-flagged because the team's anxious rather than because the system is genuinely novel?"
 
-Order systems by:
+---
+
+### Phase 3: Design Order & Output
+
+**Objective:** Order the systems topologically + risk-weighted + pillar-first, confirm the order with the user, and write the system map file.
+
+**Plan must cover:**
+- Ordering rules (topological → risk-weighted → pillar-first) and any caller exceptions
+- Critical inputs from Phase 2: dependency graph + risk flags
+- Output path: `game-design/system-maps/[slug]-system-map.md`
+- Whether circular-dependency resolutions are documented in-line or as open questions
+- **Default lens:** `council-rams` on ordering tradeoffs — "If we could only design 3 systems before a milestone playtest, which 3 — and what does that tell us about the order?"
+
+**Work (after approval):**
+
+*Propose design order.* Order systems by:
 
 1. **Topological** — dependencies first
 2. **Risk-weighted** — within a tier, design High-risk systems first to fail fast
 3. **Pillar-first** — never design a supporting system before its pillar
 
 Present the proposed order to the user. Confirm before writing.
+
+*Write the system map* to `game-design/system-maps/[slug]-system-map.md` per the Output file format below.
+
+**Final review (normal+):** Summarize the design order + which pillar carries the most differentiation risk, and confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
@@ -240,6 +306,8 @@ Do not:
 This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
 - **fast** — minimal discovery; one `AskUserQuestion` if pillars or game type are unclear; lighter dependency probing; produce map, single review at end
 - **normal** (default) — discovery preamble below, refinement loop on dependency graph and risk flags, collaborative final review

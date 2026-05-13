@@ -1,5 +1,5 @@
 ---
-description: "Evaluate any design idea — net-new exploration or iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commitment produces Develop / Modify / Kill / Formalize; post-commitment produces Proceed-as-planned / Scope-down / Pause-and-revisit. Replaces the prior `analyze-design-change` skill, which handled only the post-commitment case as a separate workflow. Use whenever you have a design idea (new feature, mechanic, system, or modification of any existing design) and want a structured artifact that captures fit, system / loop touch, balance / risk, impact, and a defensible recommendation. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill invokes `council-rams` mid-flow when variants are warranted; `--depth` controls how aggressively the recommendation is stress-tested against motivated reasoning. Outputs to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`."
+description: "Evaluate any design idea — net-new exploration or iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commitment produces Develop / Modify / Kill / Formalize; post-commitment produces Proceed-as-planned / Scope-down / Pause-and-revisit. Replaces the prior `analyze-design-change` skill, which handled only the post-commitment case as a separate workflow. Use whenever you have a design idea (new feature, mechanic, system, or modification of any existing design) and want a structured artifact that captures fit, system / loop touch, balance / risk, impact, and a defensible recommendation. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill invokes `council-rams` mid-flow when variants are warranted; `--depth` controls how aggressively the recommendation is stress-tested against motivated reasoning. Outputs to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`."
 ---
 
 # Exploring a Design Idea
@@ -122,9 +122,36 @@ Default = 1; typical normal-mode invocation at "Leaning toward" commitment = 3�
 
 1. **Roster confirmation gate** — fires after Phase 1 (Capture) — when commitment level and idea-touch surface are known — and before Phase 2 (Variants). Mandatory `AskUserQuestion` proposing the impact-driven roster ("based on commitment level X and impact areas Y, Z, I'd consult agents A, B — proceed?"), dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between Phase 3 (Fit + Impact) agent return and Phase 4 (Recommendation). Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the exploration artifact includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the exploration artifact includes:
    - `## Contributing Agents` — which agents contributed (mapped from impact areas), what each emphasized
    - `## Points of Disagreement` (when surfaced) — common location: high-commitment idea where economy-designer says "monetization fit is fine" but creative-director says "pillar conflict is structural" — surface both; the recommendation framing (Develop / Modify / Kill / Formalize for pre-commit, Proceed / Scope-down / Pause for post-commit) explicitly accommodates disagreement.
+
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
 
 ## Workflow
 
@@ -144,7 +171,14 @@ Idea Exploration Progress for [slug] / [short-name]:
 
 ### Phase 1 — Capture
 
-**Goal:** Capture the idea verbatim, its source, and (load-bearing) the commitment level. Don't evaluate yet.
+**Objective:** Capture the idea verbatim, its source, and (load-bearing) the commitment level. Don't evaluate yet.
+
+**Plan must cover:**
+- The idea statement in 1–2 sentences (verbatim capture before explanation)
+- Commitment level — early idea / leaning toward / decided pending review / executing (the calibration backbone)
+- Source — playtest / stakeholder / designer pitch / market shift / internal exploration
+- Whose work is invalidated or depended on by this idea, and whether they're in the conversation
+- GCD, system map, and loop map references that will ground the exploration
 
 **Mandatory discovery preamble (all depth levels) via `AskUserQuestion`:**
 
@@ -153,17 +187,25 @@ Idea Exploration Progress for [slug] / [short-name]:
 3. *"Where did this come from — playtest, stakeholder, designer pitch, market shift, internal exploration? Source affects how charitable to be in evaluation."*
 4. *"Whose work gets invalidated if this proceeds, or whose work depends on this not changing? That person's perspective on impact is load-bearing — are they in the conversation?"*
 
-**Capture for the output:**
+**Work (after approval):** Capture for the output:
 - Idea description (verbatim)
 - Source
 - **Commitment level** (used downstream for phase calibration)
 - Motivation: problem solved, opportunity taken, or pressure addressed
 
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored about the capture — especially the commitment level?"
+
 ### Phase 2 — Variants (auto-calibrated)
 
-**Goal:** Surface variants of the idea so the evaluation isn't anchored on the first phrasing.
+**Objective:** Surface variants of the idea so the evaluation isn't anchored on the first phrasing.
 
-**Behavior by commitment level:**
+**Plan must cover:**
+- Commitment level captured in Phase 1 and what variant depth that implies (heavy / light / skip)
+- Whether prior variant exploration already happened (e.g., from a playtest analysis) that makes this redundant
+- Whether `council-rams` should be invoked for variant generation
+- Caller priors on which variant axis to emphasize (smaller / larger / inverse / execution-shape)
+
+**Work (after approval):** Behavior by commitment level:
 
 - **Early idea / Leaning toward** — *Heavy.* Invoke `council-rams` to generate 2–3 variants:
   - **Smaller / lighter** — minimum-viable version of this idea
@@ -178,9 +220,21 @@ Idea Exploration Progress for [slug] / [short-name]:
 
 This step exists because exploring a single rigid version of an idea often produces a "kill" or "scope-down" verdict on a salvageable concept — a smaller or reframed version might fit perfectly.
 
+**Refinement (normal+):** "Is there a variant axis we haven't considered — one the team is avoiding because it threatens a sacred-cow element?"
+
 ### Phase 3 — Fit + Impact (auto-calibrated)
 
-**Goal:** Assess fit against the GCD; trace touch on systems and loops; produce a balance / risk snapshot; and (when commitment is high) build an impact matrix with revision order.
+**Objective:** Assess fit against the GCD; trace touch on systems and loops; produce a balance / risk snapshot; and (when commitment is high) build an impact matrix with revision order.
+
+**Plan must cover:**
+- Commitment level and what depth that implies for fit vs. impact-matrix work
+- Which GCD sections, system map, loop map, briefs, and DDRs are in-scope for impact tracing
+- Which specialist agents the impact reach implies (and whether to dispatch them per Pattern B roster gate)
+- How conflicts and forced new decisions will be surfaced vs. deferred
+- Caller's honest read on idea-attachment (charitable evaluation vs. skeptical)
+- **Default lens:** `council-socrates` on fit and impact claims — "What's the unverified assumption inside 'serves Player Fantasy X' or 'won't affect document Y'?"
+
+**Work (after approval):**
 
 **3a. Fit assessment** *(heavy when pre-commit; lighter when post-commit since fit was already considered when the change was decided)*
 
@@ -247,9 +301,20 @@ Within each level, update highest-severity items first.
 
 The change/idea itself is one decision. Flag any *new* decisions the change forces — for example, "removing system X means we now need to decide how feature Y is delivered," which is its own DDR.
 
+**Refinement (normal+):** "Which severity ratings in the impact matrix is the team most tempted to soften to make the change look cheaper than it is?"
+
 ### Phase 4 — Recommendation (auto-calibrated framing)
 
-**Goal:** Make a defensible recommendation with a one-paragraph rationale.
+**Objective:** Make a defensible recommendation with a one-paragraph rationale.
+
+**Plan must cover:**
+- Commitment level and which recommendation frame applies (Develop / Modify / Kill / Formalize vs. Proceed / Scope-down / Pause)
+- Findings from Phase 3 that pull toward each candidate verdict
+- Runner-up candidate verdict and its strongest case (mandatory to articulate)
+- Whether the recommendation is honest evaluation or advocacy
+- **Default lens:** `council-kahneman` — sunk-cost, confirmation bias, endowment effect, planning fallacy on revision order
+
+**Work (after approval):**
 
 **Framing by commitment level:**
 
@@ -271,6 +336,8 @@ The change/idea itself is one decision. Flag any *new* decisions the change forc
 If commitment is mixed (e.g., "we want some version of this but haven't picked which") combine frames: e.g., *"Modify [variant A] then proceed; specifically, scope-down to the lighter variant from Phase 2 and execute via `/jbg:explore-gcd` (refine the affected GCD layer)."*
 
 **Always articulate the runner-up.** If recommending Develop, what's the strongest case for Modify? If recommending Proceed-as-planned, what's the case for Scope-down?
+
+**Refinement (normal+):** "Does this rationale read as honest evaluation or as advocacy? What's the strongest case against the chosen verdict?"
 
 ## Output file format
 
@@ -452,6 +519,8 @@ Do not:
 This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
 - **fast** — minimal discovery; one `AskUserQuestion` if commitment level or idea is unclear; lighter Kill / Pause-defensibility check; produce recommendation, single review at end. The commitment-level probe is still mandatory at fast — it's the calibration backbone.
 - **normal** (default) — full discovery preamble, refinement loop before locking the recommendation, collaborative final review.

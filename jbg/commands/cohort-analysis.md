@@ -1,5 +1,5 @@
 ---
-description: "Compute cohort retention curves (D1/D7/D30/D90), feature adoption trends, churn patterns, and growth-loop health metrics from real engagement data — post-launch only. Updates the engagement-flywheel verdict (Strong / Latent / Missing) when data warrants. Socratic, depth-tunable: discovery preambles on cohort cuts and interpretation, research grounding on benchmarks, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Use when analyzing retention by cohort, studying feature adoption over time, investigating churn patterns, validating loop coefficients with real data, or revisiting a flywheel verdict from a prior `engagement-flywheel` run. Supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analysis/[slug]-cohort-[YYYY-MM-DD].md`."
+description: "Compute cohort retention curves (D1/D7/D30/D90), feature adoption trends, churn patterns, and growth-loop health metrics from real engagement data — post-launch only. Updates the engagement-flywheel verdict (Strong / Latent / Missing) when data warrants. Requires `ExitPlanMode` approval before any computation or verdict work. Socratic, depth-tunable: discovery preambles on cohort cuts and interpretation, research grounding on benchmarks, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Use when analyzing retention by cohort, studying feature adoption over time, investigating churn patterns, validating loop coefficients with real data, or revisiting a flywheel verdict from a prior `engagement-flywheel` run. Supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analysis/[slug]-cohort-[YYYY-MM-DD].md`."
 ---
 
 # Cohort Analysis
@@ -45,7 +45,9 @@ If engagement data is missing, **stop**. Direct the user to `product-strategy --
 
 ## Depth parameter
 
-- **`--depth fast`** → minimal discovery; one `AskUserQuestion` only if cohort cuts are unclear; lighter thinking-lens invocations; produce computed report, single review at end
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **`--depth fast`** → lighter thinking-lens invocations; Plan Gate still required; single end-of-flow refinement
 - **`--depth normal`** (default) → discovery preamble on cohort cuts and interpretation framing (3–4 `AskUserQuestion` calls), web-search grounding for benchmarks, thinking-lens invocations on data interpretation, Socratic refinement before locking the verdict update, collaborative final review
 - **`--depth deep`** → everything in normal plus business-panel-lens prompts at synthesis (1–2 thinkers most relevant to retention/loop dynamics), more aggressive benchmark research (consider `deep-research` for emerging-platform comparables)
 
@@ -99,11 +101,38 @@ Default roster: 2 dispatches. Default + all context-derived: 5. Below the >10 co
 
 1. **Roster confirmation gate** — fires after the existing input-confirmation step (slug + engagement data confirmed) and before retention computation. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds (live-ops-designer is the most common add for live-service games), dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and verdict-update synthesis. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the cohort-analysis report includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the cohort-analysis report includes:
    - `## Contributing Agents` — which agents contributed math vs verdict
    - `## Points of Disagreement` (when surfaced) — common location: analytics-engineer "the cohort difference is statistically significant but small in absolute terms" vs head-of-product "the difference matters for commercial-promise even if small"; surface explicitly.
 
 **Cross-skill interaction:** When this run revises the `engagement-flywheel` artifact's verdict, that artifact should be updated in place (similar to OST `--mode update`). The Default roster matches engagement-flywheel's relevant Defaults on the head-of-product side, ensuring verdict-revision authority is consistent across the two skills.
+
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
 
 ## Workflow
 
@@ -123,16 +152,30 @@ Cohort Analysis for [slug]:
 - [ ] Report written to claudedocs/analysis/[slug]-cohort-[YYYY-MM-DD].md
 ```
 
-### Discovery preamble (normal+)
+### Phase 1: Compute, Interpret & Update Verdict
 
-Before computing, ask via `AskUserQuestion`:
+**Objective:** Compute cohort retention, feature adoption, churn, and loop-health metrics; revise the `engagement-flywheel` verdict (Strong / Latent / Missing) if a prior verdict exists.
+
+**Plan must cover:**
+- Engagement data sources inventoried (cohort spreadsheets, retention numbers, feature usage logs, funnel data, sharing/referral counts)
+- Prior `engagement-flywheel` verdict + Phase 2 coefficient estimates on file (or absence flagged)
+- Cohort cuts to apply (acquisition channel, persona, monetization tier, content drop, season) — and which are deliberately untried
+- ICP-matching cohort from `market-segment-research` if available; surfaced first
+- Benchmark sources (web search for genre/platform retention norms, viral coefficient norms); H/M/L confidence labelling protocol
+- Whether `deep-research` agent is needed for emerging-platform or party-game-specific comparables
+- Verdict-revision logic: how prior verdict anchoring will be checked; what evidence threshold flips Strong↔Latent↔Missing
+- **Default lens:** `council-kahneman` on data interpretation (confirmation, anchoring on first cohort cut, hindsight); `council-feynman` on "what does D7 retention actually measure?" (catch upstream metric drift); `council-meadows` on loop coefficients (aggregate growth can hide churning components); `council-socrates` on verdict shifts (every shift has 2–3 assumptions — surface them)
+
+**Discovery preamble (normal+):** Before submitting the Plan Gate, ask via `AskUserQuestion`:
 
 - *What cohort cuts haven't you tried that might surface insight? Acquisition channel, persona type, content drop, season — the cuts that go unused are often the most informative.*
 - *Which cohort do you most expect to deliver, and which are you neglecting? Both biases are at work — surface them now.*
 - *What's your prior on D7 / D30 retention for this product? How confident are you (H/M/L), and what would shift you?*
 - *Is the goal validating an existing hypothesis (`engagement-flywheel` verdict) or finding new patterns? Different framings, different cuts.*
 
-### Compute and surface
+**Work (after approval):**
+
+*Compute and surface.*
 
 **Retention curves by cohort.** D1, D7, D30, D90. Compare cohorts. Surface meaningful divergence. Compare to genre/platform benchmarks (web search; cite sources; H/M/L confidence on benchmarks).
 
@@ -144,18 +187,13 @@ Before computing, ask via `AskUserQuestion`:
 
 **Cohort that best matches the ICP.** From `market-segment-research` if available. Surface that cohort's curves first.
 
-### Verdict update
+*Verdict update.* If a prior `engagement-flywheel` run exists with Strong / Latent / Missing verdict:
 
-If a prior `engagement-flywheel` run exists with Strong / Latent / Missing verdict:
+Apply the thinking lenses called out in the plan (`council-socrates` / `council-kahneman` / `council-feynman`). Document the verdict shift in 2–3 sentences with reasoning. The verdict update is the load-bearing output of this skill — it feeds back into `engagement-flywheel --phase 3` for strategic synthesis refresh.
 
-**Thinking lenses (normal+).**
-- `council-socrates` — every verdict shift has 2–3 assumptions; surface them
-- `council-kahneman` — anchoring on the prior verdict makes shifts feel bigger or smaller than they are
-- `council-feynman` — what does the data actually measure? Strip away the team's interpretation
+**Refinement (normal+):** "If the team disagreed on this verdict shift, what would the disagreement be about — the data, the cohort cuts, or the framing? Is this verdict shift defensible to a skeptical engineer? What's the one data point that, if measured wrong, would flip the answer?"
 
-Document the verdict shift in 2–3 sentences with reasoning. The verdict update is the load-bearing output of this skill — it feeds back into `engagement-flywheel --phase 3` for strategic synthesis refresh.
-
-**Refinement loop (normal+).** "If the team disagreed on this verdict shift, what would the disagreement be about — the data, the cohort cuts, or the framing?"
+**Final review (normal+):** Pause: "What feels wrong, overconfident, or under-explored?" Summarize the verdict shift (if any) and load-bearing data points. Confirm: "Ready to lock, or revise?"
 
 ## Synthesis report
 

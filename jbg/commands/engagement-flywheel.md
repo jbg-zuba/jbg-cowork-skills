@@ -1,5 +1,5 @@
 ---
-description: "Three-phase exploratory pipeline answering 'how does this game build flywheel momentum?' — Customer Journey (linear stages, emotions, pains, aha moment, churn triggers), Growth Loops (which of viral/usage/collaboration/UGC/referral carry weight, with estimated coefficients), Flywheel Momentum Synthesis (where the journey hands off to loops, leverage points, Strong/Latent/Missing verdict). Pre-launch / inferential / design-time work, Socratic and depth-tunable: discovery preambles, research grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). **For post-launch validation with real engagement data — retention curves, feature adoption, churn patterns, loop-coefficient measurement, verdict revision — use `cohort-analysis` (Data & Analytics).** Replaces customer-journey-map and growth-loops. Use when mapping a player journey, designing growth mechanisms, or assessing whether engagement compounds. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy_and_market/[slug]-[date].md`."
+description: "Three-phase exploratory pipeline answering 'how does this game build flywheel momentum?' — Customer Journey (linear stages, emotions, pains, aha moment, churn triggers), Growth Loops (which of viral/usage/collaboration/UGC/referral carry weight, with estimated coefficients), Flywheel Momentum Synthesis (where the journey hands off to loops, leverage points, Strong/Latent/Missing verdict). Pre-launch / inferential / design-time work, Socratic and depth-tunable: discovery preambles, research grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. **For post-launch validation with real engagement data — retention curves, feature adoption, churn patterns, loop-coefficient measurement, verdict revision — use `cohort-analysis` (Data & Analytics).** Replaces customer-journey-map and growth-loops. Use when mapping a player journey, designing growth mechanisms, or assessing whether engagement compounds. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy_and_market/[slug]-[date].md`."
 ---
 
 # Engagement Flywheel
@@ -60,19 +60,43 @@ If the slug is missing, ask once before starting.
 
 ## Depth parameter
 
-- **`--depth fast`** → minimal discovery; one `AskUserQuestion` only if critical input is missing; skip business-panel-lens prompts; lighter thinking-lens invocations; produce draft, single collaborative review at end
-- **`--depth normal`** (default) → discovery preamble per phase (3–4 `AskUserQuestion` calls), explicit research integration, thinking-lens invocations, Socratic refinement loop before locking each phase, collaborative final review
-- **`--depth deep`** → everything in normal plus business-panel-lens prompts at synthesis (1–2 most-relevant thinkers per phase), more aggressive research (consider `deep-research` agent), mandatory explicit invocation of all relevant thinking lenses
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **`--depth fast`** → lighter research effort; skip business-panel-lens prompts; lighter thinking-lens invocations; produce draft with a single collaborative review at the end (not per-phase refinement)
+- **`--depth normal`** (default) → full research; thinking-lens invocations at phase decision points; per-phase refinement loop ("what feels wrong, overconfident, or under-explored?"); collaborative final review
+- **`--depth deep`** → everything in normal plus: business-panel-lens prompts at synthesis (1–2 most-relevant thinkers per phase); more aggressive research (consider `deep-research` agent); propose `deep-research` agent involvement at each Plan Gate where domain complexity warrants it; mandatory explicit invocation of all relevant thinking lenses
 
 ## Methodology
 
 This skill is exploratory. The agent works *with* the caller, not just *for* them.
 
-**Discovery (Socratic).** Each phase opens with `AskUserQuestion` calls probing what's known vs. assumed. Cluster tightly (3–4 questions max per phase) on load-bearing assumptions.
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+### Supporting methodology (applied within each phase after gate approval)
 
 **Research (when claims need grounding).** Web search for genre journey patterns, retention benchmarks, loop coefficients in similar products. For complex domains, invoke `deep-research`. Cite sources, label estimates vs data, surface H/M/L confidence.
 
-**Thinking lenses (explicit invocations).** Pull in relevant lenses at the points called out below.
+**Thinking lenses (explicit invocations).** Pull in relevant lenses at the points called out in each phase below.
 
 **Socratic refinement loop.** After each phase produces a draft, pause and ask: "What feels wrong, overconfident, or under-explored?" Invite redirection.
 
@@ -113,7 +137,8 @@ Default roster: 3 agent dispatches per phase = ~3–9 across the full pipeline. 
 
 1. **Roster confirmation gate** — fires after the Phase 1 discovery preamble and before agent dispatch. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option (always offered; `--depth fast` defaults to skip).
 2. **Open Question batching gate** — fires between agent return and synthesis (within each phase, OR aggregated across phases when running `--phase all`). Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule). Caller decides whether to answer / reduce scope / swap agents / abort.
-3. **Output requirements** — the synthesis report includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the synthesis report includes:
    - `## Contributing Agents` — which agents contributed per phase, what each emphasized, who was proposed but skipped (and why)
    - `## Points of Disagreement` (when productive disagreement surfaced) — common locations: live-ops-designer vs head-of-product on flywheel verdict (Latent vs Missing); game-designer vs ux-designer on aha-moment placement.
 
@@ -133,74 +158,62 @@ Engagement Flywheel for [slug]:
 
 ### Phase 1 — Customer Journey
 
-**Goal:** Map one player's linear experience, end to end.
+**Objective:** Map one player's linear experience, end to end.
 
-**Discovery preamble (normal+).** Ask via `AskUserQuestion`:
-- *Where do you suspect the actual aha moment is — and how does that differ from where you'd put it on paper?*
-- *For party games specifically: are we mapping the host's journey (initiates, browses store, buys) or the guest's (joins someone else's session)? Their journeys diverge — which is the strategic focus?*
-- *What's the social ignition moment in this game — when the *group* lights up? Is it baked into the design, or do players have to find it?*
-- *Where do players actually drop off, vs. where the team assumes they drop off?*
+**Plan must cover:**
+- Which persona anchors this journey (host vs. guest vs. streamer vs. viewer — their journeys diverge, and mapping the wrong one wastes the phase)
+- Where the caller suspects the actual aha moment is, and how that differs from where they'd put it on paper
+- What the social ignition moment is in this game (when the *group* lights up), and whether it's baked into the design or players have to find it
+- Where players actually drop off vs. where the team assumes they drop off
+- What prior data exists (playtest notes, store reviews, session analytics, prior journey maps) that should ground the work
+- Whether the team has mapped this journey before, and if so, what changed since the last version
+- Research sources: genre journey patterns, party-game session-length benchmarks, social-streaming dynamics, prior playtest data, store reviews
+- **Default lens:** `council-feynman` on stage definitions — "Is each stage genuinely distinct, or is the team importing a generic SaaS funnel? Where would `council-kahneman` say confirmation bias makes the team assume the experience matches their internal model?"
+- **Deep-only business-panel lens:** Christensen (JTBD per stage) — "What job is the player hiring this stage of the experience to do? Is the stage actually doing that job?" / Drucker (customer focus) — "Are we describing the player's experience or the team's experience of designing the player's experience?"
 
-**Research integration (normal+).** Web search for genre journey patterns, party-game session-length benchmarks, social-streaming dynamics. Pull from prior playtest data or store reviews if available.
+**Work (after approval):** Produce persona-anchored journey table (Stage / Touchpoint / Action / Emotion / Pain / Opportunity), with aha moment, social ignition moment, and churn triggers explicitly named.
 
-**Thinking lenses (normal+).**
-- `council-feynman` on stage definitions — is each stage genuinely distinct, or is the team importing a generic SaaS funnel?
-- `council-kahneman` on inferred emotions — confirmation bias makes the team assume the experience matches their internal model
-
-**Business-panel lenses (deep).**
-- *Christensen (JTBD per stage):* "What job is the player hiring this stage of the experience to do? Is the stage actually doing that job?"
-- *Drucker (customer focus):* "Are we describing the player's experience or the team's experience of designing the player's experience?"
-
-**Content to produce:** persona-anchored journey table (Stage / Touchpoint / Action / Emotion / Pain / Opportunity), with aha moment, social ignition moment, and churn triggers explicitly named.
-
-**Refinement loop (normal+).** "Which stage in this journey do you trust least? Why?"
+**Refinement (normal+):** "Which stage in this journey do you trust least? Why?"
 
 ### Phase 2 — Growth Loops
 
-**Goal:** Identify how completed-journey players bring more players into new journeys.
+**Objective:** Identify how completed-journey players bring more players into new journeys.
 
-**Discovery preamble (normal+).** Ask via `AskUserQuestion`:
-- *Which loop type is structurally available to this product but you've never activated? What's blocking activation — design, instrumentation, or incentive?*
-- *For Jackbox specifically: how strong is the audience-as-future-buyer dynamic here? What weakens it for this product?*
-- *If you had to pick one loop and ignore the others, which one do you genuinely bet on? Why that one?*
-- *What's the realistic loop coefficient for the strongest loop, and what would 0.7× of that mean for the project's viability?*
+**Plan must cover:**
+- Which loop types the caller believes are structurally available to this product (viral, usage, collaboration, UGC, referral, audience-as-future-buyer)
+- Which loop types are structurally available but have never been activated, and what's blocking activation (design, instrumentation, or incentive)
+- For Jackbox products: how strong the audience-as-future-buyer dynamic is here, and what weakens it for this specific product
+- If the caller had to pick one loop and ignore the others, which one they genuinely bet on, and why
+- What the caller's realistic estimate is for the strongest loop's coefficient, and what 0.7x of that means for viability
+- Whether any loops interact (feed each other, compete for attention, or cannibalize)
+- What Phase 1's journey map revealed about natural handoff points where one player's completed journey could trigger another's
+- Research sources: loop coefficient benchmarks in the genre, viral coefficient norms for similar mechanics; for Jackbox/party-game streaming-driven dynamics, flag whether `deep-research` agent is needed
+- **Default lens:** `council-meadows` on loop interactions — "Which loops feed each other vs. compete for the same player attention? Where would `council-kahneman` flag overestimated coefficients (planning fallacy, optimism bias), and where would `council-feynman` ask whether the assumed loop trigger is really there, or just a hope?"
+- **Deep-only business-panel lens:** Meadows (systems thinking) — "Where in the loop is the leverage point? A small change *where* would change the coefficient most?" / Ries (validated learning) — "What's the cheapest experiment that would tell us this loop coefficient is real?"
 
-**Research integration (normal+).** Web search for loop coefficient benchmarks in the genre, viral coefficient norms for similar mechanics. For Jackbox specifically, party-game / streaming-driven dynamics have unusual structure — the `deep-research` agent helps when the structure isn't well-documented in standard sources.
+**Work (after approval):** Produce five-loop fit-scan summary, then weight-carrying loops with trigger / mechanism / estimated coefficient (H/M/L) / cycle time / leverage / risk. Skip non-fitting loops.
 
-**Thinking lenses (normal+).**
-- `council-meadows` on loop interactions — which loops feed each other vs. compete for the same player attention?
-- `council-kahneman` on coefficient estimates — teams habitually overestimate (planning fallacy, optimism bias)
-- `council-feynman` on the assumed loop trigger — is the trigger really there, or is it a hope?
-
-**Business-panel lenses (deep).**
-- *Meadows (systems thinking):* "Where in the loop is the leverage point? A small change *where* would change the coefficient most?"
-- *Ries (validated learning):* "What's the cheapest experiment that would tell us this loop coefficient is real?"
-
-**Content to produce:** five-loop fit-scan summary, then weight-carrying loops with trigger / mechanism / estimated coefficient (H/M/L) / cycle time / leverage / risk. Skip non-fitting loops.
-
-**Refinement loop (normal+).** "Of these loops, which estimated coefficient feels overconfident? Which feels conservative?"
+**Refinement (normal+):** "Of these loops, which estimated coefficient feels overconfident? Which feels conservative?"
 
 ### Phase 3 — Flywheel Momentum Synthesis
 
-**Goal:** Score whether journey + loops compound, and where the leverage lives.
+**Objective:** Score whether journey + loops compound, and where the leverage lives.
 
-**Discovery preamble (normal+).** Ask via `AskUserQuestion`:
-- *Where in the journey do you suspect the flywheel actually breaks? What's the weakest link?*
-- *Is this a Strong, Latent, or Missing flywheel — and would different members of the team answer that differently? If yes, why?*
-- *What single intervention would most shift the verdict by one level (e.g., Latent → Strong)?*
+**Plan must cover:**
+- Where in the journey the caller suspects the flywheel actually breaks (the weakest link)
+- Whether this is a Strong, Latent, or Missing flywheel in the caller's current estimation, and whether different team members would answer differently (the disagreement is diagnostic)
+- What single intervention would most shift the verdict by one level (e.g., Latent → Strong)
+- How the Phase 1 journey and Phase 2 loops actually connect: where does a completed journey hand off to a growth loop, and where are there gaps or friction in that handoff?
+- Whether the caller has any comparable products in mind whose compounding pattern (or failure to compound) is instructive
+- What the caller considers the 2-3 load-bearing assumptions underneath their current flywheel intuition
+- Whether there's existing data (even partial) that could ground the verdict, or whether this is purely inferential
+- Research sources: industry benchmarks for flywheel verdicts in comparable products; for high-stakes verdicts, flag whether `deep-research` should find comparable products' compounding patterns
+- **Default lens:** `council-socrates` before locking — "Every Strong/Latent/Missing call has 2–3 load-bearing assumptions; what are they, and which one breaking would invert the verdict?"
+- **Deep-only business-panel lens:** Collins (Hedgehog Concept) — "Where do passion + best-in-the-world capability + economic engine all overlap in this flywheel? That's the leverage point." / Meadows (leverage points) — "The smallest change that produces the biggest flywheel shift — where is it? Often it's not where the team thinks."
 
-**Research integration (normal+).** Validate the verdict against industry benchmarks. For high-stakes verdicts, invoke `deep-research` to find comparable products' compounding patterns.
+**Work (after approval):** Produce journey-loop attachment map, leverage-point analysis (top 1–3 with reasoning), Strong / Latent / Missing verdict defended in 2–3 sentences.
 
-**Thinking lenses (normal+).**
-- `council-socrates` before locking — every Strong/Latent/Missing call has 2–3 load-bearing assumptions; surface them
-
-**Business-panel lenses (deep).**
-- *Collins (Hedgehog Concept):* "Where do passion + best-in-the-world capability + economic engine all overlap in this flywheel? That's the leverage point."
-- *Meadows (leverage points):* "The smallest change that produces the biggest flywheel shift — where is it? Often it's not where the team thinks."
-
-**Content to produce:** journey-loop attachment map, leverage-point analysis (top 1–3 with reasoning), Strong / Latent / Missing verdict defended in 2–3 sentences.
-
-**Refinement loop (normal+).** "If the launch went sideways and someone asked 'why didn't we see this coming?' — which assumption in this verdict would be the answer?"
+**Refinement (normal+):** "If the launch went sideways and someone asked 'why didn't we see this coming?' — which assumption in this verdict would be the answer?"
 
 ## Synthesis report
 
@@ -262,12 +275,14 @@ Structure:
 
 ## Anti-patterns
 
-- Skipping discovery preambles in normal/deep mode
+- Skipping or compressing Plan Gates in normal/deep mode — the gate is where assumptions get caught
+- Starting research or analysis before the caller approves the plan
 - Mapping the journey for a generic player rather than a specific persona
 - Producing all 5 growth-loop writeups when only 1–2 carry weight
 - A flywheel verdict without explicit journey-loop attachment — that's a guess, not a synthesis
 - Treating pre-launch loop coefficients as measured numbers
 - Skipping the refinement loop and barreling forward
+- Asking questions the agent could answer through research — flag those for the research plan instead
 - Running this skill post-launch when real engagement data exists — `cohort-analysis` is the right tool
 
 ## Log usage (mandatory final step)

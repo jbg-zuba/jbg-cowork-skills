@@ -1,5 +1,5 @@
 ---
-description: "Two-phase pipeline for surfacing and prioritizing risky assumptions at any scope (whole product, feature, or UX flow) — Phase 1 surfaces assumptions across 8 risk categories (Value, Usability, Viability, Feasibility, Ethics, GTM, Strategy & Objectives, Team) with the discovery preamble asking which categories apply to the stated scope, Phase 2 prioritizes via Impact × Risk matrix and seeds 1–2 experiment ideas for top items. Output is an OST-ready opportunity backlog (assumption-shaped opportunities) that feeds the persistent `opportunity-solution-tree`. Replaces the prior `identify-assumptions-new` and `prioritize-assumptions` skills, expanded to be scope-neutral (works for product validation, feature-level bets, and UX flow design). Use when validating a new concept, vetting a feature-level bet (e.g., 'should multiplayer be queue-based or browse-based?'), stress-testing a UX flow, or refreshing OST opportunities with assumption-shaped inputs. Supports `--phase {1|2|all}` (default: all). Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-assumptions-[scope]-[YYYY-MM-DD].md`."
+description: "Two-phase pipeline for surfacing and prioritizing risky assumptions at any scope (whole product, feature, or UX flow) — Phase 1 surfaces assumptions across 8 risk categories (Value, Usability, Viability, Feasibility, Ethics, GTM, Strategy & Objectives, Team) with the discovery preamble asking which categories apply to the stated scope, Phase 2 prioritizes via Impact × Risk matrix and seeds 1–2 experiment ideas for top items. Output is an OST-ready opportunity backlog (assumption-shaped opportunities) that feeds the persistent `opportunity-solution-tree`. Replaces the prior `identify-assumptions-new` and `prioritize-assumptions` skills, expanded to be scope-neutral (works for product validation, feature-level bets, and UX flow design). Use when validating a new concept, vetting a feature-level bet (e.g., 'should multiplayer be queue-based or browse-based?'), stress-testing a UX flow, or refreshing OST opportunities with assumption-shaped inputs. Every phase requires `ExitPlanMode` approval before work begins. Supports `--phase {1|2|all}` (default: all). Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-assumptions-[scope]-[YYYY-MM-DD].md`."
 ---
 
 # Assumption Mapping
@@ -85,15 +85,53 @@ Default = 1 dispatch (`head-of-product`). Typical normal-mode invocation = 4–6
 
 1. **Roster confirmation gate** — fires after the existing Phase 1 category-selection question, before agent dispatch. Mandatory `AskUserQuestion` proposing the Defaults + the agents implied by selected categories, dispatch shape, and the skip-orchestration option (always offered). The proposal text explicitly maps category → agent for transparency.
 2. **Open Question batching gate** — fires between agent return and Phase 2 prioritization. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the assumption-map output includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the assumption-map output includes:
    - `## Contributing Agents` — which agents contributed (mapped from category selection), what each emphasized
    - `## Points of Disagreement` (when surfaced) — common locations: Ethics category often surfaces `live-ops-designer` vs `community-manager` disagreement on whether a monetization assumption is ethical-by-design or community-perception-dependent.
+
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
 
 ## Workflow
 
 Pass `--phase {1|2|all}` in `$ARGUMENTS` (default: `all`).
 
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
 ### Phase 1 — Surface assumptions
+
+**Objective:** Surface assumptions across the categories applicable to the stated scope, capturing description, confidence, and why-it-matters for each.
+
+**Plan must cover:**
+- Which of the 8 categories apply to the scope (mandatory category-selection preamble below)
+- Which category the team feels most confident about (confident categories are usually under-examined)
+- Which assumption the team would most resist hearing called out as risky (load-bearing — surface first)
+- Existing materials and priors that should ground surfacing
+- **Default lens:** `council-socrates` — "What load-bearing assumption sits beneath each surface assumption the team named?"
 
 **Mandatory discovery preamble (always, even at `--depth fast`):** the 8 categories don't all apply at every scope. Ask via `AskUserQuestion`:
 
@@ -101,7 +139,7 @@ Pass `--phase {1|2|all}` in `$ARGUMENTS` (default: `all`).
 - *Which category does the team feel most confident about?* (Confidence is a signal — confident categories are usually under-examined.)
 - *Which assumption would the team most resist hearing called out as risky?* (That's the load-bearing one — surface it first.)
 
-For each selected category, walk the user through 2–4 surfacing questions, capturing each assumption with:
+**Work (after approval):** For each selected category, walk the user through 2–4 surfacing questions, capturing each assumption with:
 
 - **Description** — one sentence, active voice ("Players will use the queue rather than browse manually")
 - **Confidence rating** — Low / Medium / High
@@ -109,9 +147,20 @@ For each selected category, walk the user through 2–4 surfacing questions, cap
 
 Aim for 3–8 assumptions per applicable category. Stop when the team is repeating themselves.
 
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored about this assumption inventory? Which category did we under-surface?"
+
 ### Phase 2 — Prioritize and seed experiments
 
-For each surfaced assumption, score:
+**Objective:** Score each surfaced assumption on Impact × Risk, place into the matrix, and seed 1–2 experiment ideas for High-Impact / High-Risk items.
+
+**Plan must cover:**
+- Which assumption the team would most regret deferring (tell on Impact under-rating)
+- Which High-Confidence ratings are familiarity-driven vs. evidence-driven
+- Political weight on each High-Impact assumption — anyone benefiting from a low-risk score?
+- How Impact and Risk will be operationalized for this run (quantitative vs. qualitative)
+- **Default lens:** `council-kahneman` on confidence ratings — Dunning-Kruger, anchoring, motivated reasoning.
+
+**Work (after approval):** For each surfaced assumption, score:
 
 - **Impact** — value created (or destroyed) if validated/falsified. Use Opportunity Score × # affected when data exists; qualitative High / Medium / Low otherwise.
 - **Risk** — (1 − Confidence) × Effort to test. Higher confidence + lower effort = lower risk.
@@ -127,6 +176,8 @@ For each High-Impact / High-Risk assumption (the "Test it" quadrant):
 
 - Seed 1–2 experiment ideas (one-line description per idea — actual experiment design happens in `design-experiments`)
 - Identify the **cheapest belief-flipping test** — the minimum-effort test that would shift the team's belief
+
+**Refinement (normal+):** "Which High-Confidence assumption would the team most resist if a peer challenged it? Which Low-Impact assumption might be Higher-Impact from the customer's frame?"
 
 ### Discovery preamble (normal+, beyond Phase 1's mandatory categories preamble)
 

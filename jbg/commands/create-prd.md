@@ -1,5 +1,5 @@
 ---
-description: "Create a Product Requirements Document using a comprehensive 8-section template covering problem, objectives, segments, value propositions, solution, and release planning. Use when writing a PRD, documenting product requirements, preparing a feature spec, or reviewing an existing PRD. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Create a Product Requirements Document using a comprehensive 8-section template covering problem, objectives, segments, value propositions, solution, and release planning. Use when writing a PRD, documenting product requirements, preparing a feature spec, or reviewing an existing PRD. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Create a Product Requirements Document
@@ -14,61 +14,105 @@ A well-structured PRD clearly communicates the what, why, and how of your produc
 
 ## Instructions
 
-1. **Gather Information**: If the user provides files, read them carefully. If they mention research, URLs, or customer data, use web search to gather additional context and market insights.
+---
 
-2. **Think Step by Step**: Before writing, analyze:
-   - What problem are we solving?
-   - Who are we solving it for?
-   - How will we measure success?
-   - What are our constraints and assumptions?
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
 
-3. **Apply the PRD Template**: Create a document with these 8 sections:
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
 
-   **1. Summary** (2-3 sentences)
-   - What is this document about?
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
 
-   **2. Contacts**
-   - Name, role, and comment for key stakeholders
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
 
-   **3. Background**
-   - Context: What is this initiative about?
-   - Why now? Has something changed?
-   - Is this something that just recently became possible?
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
 
-   **4. Objective**
-   - What's the objective? Why does it matter?
-   - How will it benefit the company and customers?
-   - How does it align with vision and strategy?
-   - Key Results: How will you measure success? (Use SMART OKR format)
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
 
-   **5. Market Segment(s)**
-   - For whom are we building this?
-   - What constraints exist?
-   - Note: Markets are defined by people's problems/jobs, not demographics
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
 
-   **6. Value Proposition(s)**
-   - What customer jobs/needs are we addressing?
-   - What will customers gain?
-   - Which pains will they avoid?
-   - Which problems do we solve better than competitors?
-   - Consider the Value Curve framework
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
 
-   **7. Solution**
-   - 7.1 UX/Prototypes (wireframes, user flows)
-   - 7.2 Key Features (detailed feature descriptions)
-   - 7.3 Technology (optional, only if relevant)
-   - 7.4 Assumptions (what we believe but haven't proven)
+---
 
-   **8. Release**
-   - How long could it take?
-   - What goes in the first version vs. future versions?
-   - Avoid exact dates; use relative timeframes
+### Phase 1: PRD Drafting
 
-4. **Use Accessible Language**: Write for a primary school graduate. Avoid jargon. Use clear, short sentences.
+**Objective:** Gather inputs, think through problem / audience / success / constraints, then produce the 8-section PRD and save it.
 
-5. **Structure Output**: Present the PRD as a well-formatted markdown document with clear headings and sections.
+**Plan must cover:**
+- Caller-provided files, URLs, customer data, research, prior PRDs to read
+- Which audience is the load-bearing reader of this PRD (engineers / designers / leadership / publisher) — they each read different sections most carefully
+- The "one thing the PRD must NOT leave ambiguous" — the load-bearing clarity
+- Must-have / nice-to-have honesty (resist marking everything must-have)
+- Success criteria that, if missed, kills the project (anchors SMART OKR)
+- Any sections that require additional research (e.g., competitive value-prop comparison)
+- Output filename: `PRD-[product-name].md`
+- **Default lens:** `council-socrates` on the must-haves — "Every must-have has 1–2 assumptions buried under it. Surface them before drafting."
 
-6. **Save the Output**: If the PRD is substantial (which it will be), save it as a markdown document in the format: `PRD-[product-name].md`
+**Work (after approval):**
+
+*Gather Information.* If the user provides files, read them carefully. If they mention research, URLs, or customer data, use web search to gather additional context and market insights.
+
+*Think Step by Step.* Before writing, analyze:
+- What problem are we solving?
+- Who are we solving it for?
+- How will we measure success?
+- What are our constraints and assumptions?
+
+*Apply the PRD Template.* Create a document with these 8 sections:
+
+**1. Summary** (2-3 sentences)
+- What is this document about?
+
+**2. Contacts**
+- Name, role, and comment for key stakeholders
+
+**3. Background**
+- Context: What is this initiative about?
+- Why now? Has something changed?
+- Is this something that just recently became possible?
+
+**4. Objective**
+- What's the objective? Why does it matter?
+- How will it benefit the company and customers?
+- How does it align with vision and strategy?
+- Key Results: How will you measure success? (Use SMART OKR format)
+
+**5. Market Segment(s)**
+- For whom are we building this?
+- What constraints exist?
+- Note: Markets are defined by people's problems/jobs, not demographics
+
+**6. Value Proposition(s)**
+- What customer jobs/needs are we addressing?
+- What will customers gain?
+- Which pains will they avoid?
+- Which problems do we solve better than competitors?
+- Consider the Value Curve framework
+
+**7. Solution**
+- 7.1 UX/Prototypes (wireframes, user flows)
+- 7.2 Key Features (detailed feature descriptions)
+- 7.3 Technology (optional, only if relevant)
+- 7.4 Assumptions (what we believe but haven't proven)
+
+**8. Release**
+- How long could it take?
+- What goes in the first version vs. future versions?
+- Avoid exact dates; use relative timeframes
+
+*Use Accessible Language.* Write for a primary school graduate. Avoid jargon. Use clear, short sentences.
+
+*Structure Output.* Present the PRD as a well-formatted markdown document with clear headings and sections.
+
+*Save the Output.* If the PRD is substantial (which it will be), save it as a markdown document in the format: `PRD-[product-name].md`
+
+**Final review (normal+):** "What feels wrong, overconfident, or under-explored?" Summarize load-bearing claims and confirm: "Ready to lock, or revise?"
 
 ## Notes
 
@@ -84,6 +128,8 @@ A well-structured PRD clearly communicates the what, why, and how of your produc
 This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
 - **fast** — minimal discovery; one `AskUserQuestion` only if critical input is missing; lighter thinking-lens invocations; produce draft, single review at end
 - **normal** (default) — discovery preamble below, explicit research where claims need grounding, thinking-lens invocations at decision points, refinement loop before locking each section, collaborative final review
@@ -151,7 +197,8 @@ Default roster: 2 dispatches. Default + all context-derived: 8. Below the >10 co
 
 1. **Roster confirmation gate** — fires after the existing input-confirmation step (slug + scope confirmed) and before section drafting. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds (matched to which sections need depth), dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and cross-section reconciliation. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the PRD includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the PRD includes:
    - `## Contributing Agents` — which agents authored which sections
    - `## Points of Disagreement` (when surfaced) — common location: head-of-product wants commercial-promise framing of value props vs creative-director wants pillar-anchored framing.
 

@@ -1,5 +1,5 @@
 ---
-description: "Decomposes a game into its behavioral loop structure: Core Loop (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer*), Micro-loops (cyclical sub-verb sequences — Trigger → Action → Result → Evaluation → Return), and Macro-loops (session, progression, and lifecycle wrappers that make the core loop worth returning to). Closes with a Loop Integrity Check testing whether loops connect, return, and reinforce across levels. The complement to `map-game-systems`: systems are the implementation substrate (nouns); loops are the player-behavior pattern over time (verbs + cycles). A team can have a perfect system map and no clarity on its core loop. Use after a GCD exists, alongside or after `map-game-systems`. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Supports `--phase {core|micro|macro|check|all}` (default: all) and `--scope {product | feature: [name] | flow: [name]}` (default: product). The standalone `--phase check` runs the 6-item integrity check against an existing loop map file — useful as a design-review tool for teams who suspect their loop is decaying. Outputs to `game-design/loops/[slug]-loops-[scope].md`."
+description: "Decomposes a game into its behavioral loop structure: Core Loop (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer*), Micro-loops (cyclical sub-verb sequences — Trigger → Action → Result → Evaluation → Return), and Macro-loops (session, progression, and lifecycle wrappers that make the core loop worth returning to). Closes with a Loop Integrity Check testing whether loops connect, return, and reinforce across levels. The complement to `map-game-systems`: systems are the implementation substrate (nouns); loops are the player-behavior pattern over time (verbs + cycles). A team can have a perfect system map and no clarity on its core loop. Use after a GCD exists, alongside or after `map-game-systems`. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Supports `--phase {core|micro|macro|check|all}` (default: all) and `--scope {product | feature: [name] | flow: [name]}` (default: product). The standalone `--phase check` runs the 6-item integrity check against an existing loop map file — useful as a design-review tool for teams who suspect their loop is decaying. Outputs to `game-design/loops/[slug]-loops-[scope].md`."
 ---
 
 # Mapping Game Loops
@@ -133,9 +133,36 @@ Default roster: 3 dispatches when all phases active; 1 (game-designer solo) for 
 
 1. **Roster confirmation gate** — fires after the existing input confirmation and before agent dispatch. Mandatory `AskUserQuestion` proposing Default roster + context-derived adds (e.g., `ux-designer` for `flow:` scope), dispatch shape, and the skip-orchestration option (always offered — Pattern A lens-only is a common skip).
 2. **Open Question batching gate** — fires between agent return and the integrity check synthesis. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the loop-map output adds (alongside the existing `## Lens Notes` section per Pattern A):
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the loop-map output adds (alongside the existing `## Lens Notes` section per Pattern A):
    - `## Contributing Agents` — which agents contributed per phase, what each emphasized (extends `## Lens Notes` for Pattern B runs)
    - `## Points of Disagreement` (when surfaced) — common location: economy-designer vs game-designer on whether the Reward Schedule Fit is "tuning later" vs "structurally broken at the loop level."
+
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
 
 ## Workflow
 
@@ -158,7 +185,14 @@ Pass `--phase {core|micro|macro|check|all}` in `$ARGUMENTS` (default: `all`). Ea
 
 ### Phase 1 — Core Loop
 
-**Goal:** Name 2–3 primary verbs with no hedging. Produce the spine of the loop map.
+**Objective:** Name 2–3 primary verbs with no hedging. Produce the spine of the loop map.
+
+**Plan must cover:**
+- GCD pillars and player-fantasy elements that each candidate verb must trace to
+- Whether the verbs being mapped are aspired vs. the verbs the player actually performs in session 1
+- The verb test (player-performs / present-tense / removing-breaks-pillar) and how it will be applied
+- Existing system map (if present) and how systems will be cross-referenced
+- **Default lens:** `council-feynman` — "Strip each verb to its simplest statement. Is 'builds' hiding three verbs (places, combines, optimizes) or one?"
 
 **Discovery preamble (normal+) via `AskUserQuestion`:**
 
@@ -168,22 +202,27 @@ Pass `--phase {core|micro|macro|check|all}` in `$ARGUMENTS` (default: `all`). Ea
 4. *"If you removed one of these verbs, which GCD pillar would collapse? Any verb that cannot be traced to a pillar is either decorative or a micro-loop activity."*
 5. *"What is the version of the core loop you are tempted to describe because it sounds impressive, versus the version the player will actually perform in the first session? Which one are we mapping?"*
 
-**Verb test (mandatory, all depth levels — see Methodology):** apply Player-performs / Present-tense / Removing-breaks-pillar to each candidate verb.
-
-**Thinking lenses (normal+):**
+**Work (after approval):** Apply the verb test (mandatory at all depth levels) to each candidate verb. Apply thinking lenses:
 
 - `council-feynman`: strip each verb to its simplest statement. "Builds" is often hiding "places, combines, optimizes" — are those three verbs or one?
 - `council-kahneman`: teams anchor on the verbs they wanted to build, not the verbs the player will actually perform. Surface the gap.
 
 **Business-panel lens (deep):** Christensen JTBD on each verb (see Methodology).
 
-**Refinement loop (normal+):** After proposing the 2–3 verbs, ask: *"If a player read this list and had never seen the game, would they know what they would be doing? If not, the verbs are too abstract — name the more specific version."*
-
 **Phase 1 output:** Named core loop (2–3 verbs). For each verb: present-tense statement, GCD pillar trace, player fantasy element served, verb test result (Pass / Partial — partial passes are documented but not blocking).
+
+**Refinement (normal+):** *"If a player read this list and had never seen the game, would they know what they would be doing? If not, the verbs are too abstract — name the more specific version."*
 
 ### Phase 2 — Micro-loops
 
-**Goal:** For each core verb, produce a 5-step cyclical decomposition. Find the return driver or flag its absence.
+**Objective:** For each core verb, produce a 5-step cyclical decomposition. Find the return driver or flag its absence.
+
+**Plan must cover:**
+- The core verbs locked in Phase 1 and which will get a 5-step decomposition
+- Trigger sources to consider (player decision / world event / timer / resource state)
+- How Return drivers will be classified (Driven / Intrinsic / Absent)
+- Whether the system map will be cross-referenced for the Result step
+- **Default lens:** `council-socrates` on the Return step — "What is actually pulling the player back to this verb? Is it the system, or is the team assuming the player will self-motivate?"
 
 **Discovery preamble (normal+) via `AskUserQuestion`:**
 
@@ -192,7 +231,7 @@ Pass `--phase {core|micro|macro|check|all}` in `$ARGUMENTS` (default: `all`). Ea
 3. *"What question does the player ask themselves after one cycle? 'Did that work?' / 'What comes next?' / 'Can I do better?' — the question reveals the return driver."*
 4. *"Is there a cycle the player can terminate early — and if so, what decides when they stop? If nothing decides, you have a procedure, not a loop."*
 
-**Decomposition structure (per core verb — apply uniformly, do not substitute genre archetypes):**
+**Work (after approval):** Decomposition structure (per core verb — apply uniformly, do not substitute genre archetypes):
 
 ```
 [Verb] Micro-loop:
@@ -218,7 +257,15 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 
 ### Phase 3 — Macro-loops
 
-**Goal:** Document the session, progression, and lifecycle wrappers. Identify where macro-loops connect to the core loop. Flag the boundary with `engagement-flywheel`.
+**Objective:** Document the session, progression, and lifecycle wrappers. Identify where macro-loops connect to the core loop. Flag the boundary with `engagement-flywheel`.
+
+**Plan must cover:**
+- Session shape vs. progression vs. lifecycle — which level the caller has clarity on and which is fuzziest
+- Whether the game is narrative/episodic (arc events required) or open-ended
+- For party / social games: solo-player version vs. social-best version
+- Bartle player-type coverage as the progression check
+- Boundary with `engagement-flywheel` (social/viral mechanics are business-level)
+- **Default lens:** `council-meadows` — "What in the core loop produces the session's escalating tension? If nothing feeds the session shape, the macro-loop is decorative."
 
 **Discovery preamble (normal+) via `AskUserQuestion`:**
 
@@ -227,7 +274,7 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 3. *"After 5 sessions, does the player experience the core loop differently than they did in session 1? If yes, what changed and what drove the change? If no, what is motivating sessions 2 through 5?"*
 4. *"Is there a designed end state for this game — a point at which the player has 'completed' their relationship with it — or is indefinite retention the goal? Both are valid; neither should be unstated."*
 
-**Three macro-loop levels:**
+**Work (after approval):** Three macro-loop levels:
 
 **Session macro-loop** — covers one play session end-to-end. What does the player do to enter? How does the session escalate? What is the session's designed resolution (win state, story beat, natural stopping point)? What leaves the player wanting to play again? *For party games:* map the host journey and the guest journey separately if they diverge — they almost always do.
 
@@ -251,13 +298,20 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 
 ### Phase 4 — Loop Integrity Check
 
-**Goal:** Test whether the loop hierarchy actually works as a connected system. Produce a prioritized findings list.
+**Objective:** Test whether the loop hierarchy actually works as a connected system. Produce a prioritized findings list.
+
+**Plan must cover:**
+- Standalone vs. inline use: if `--phase check`, the prior loop map file at `game-design/loops/[slug]-loops-[scope].md` is the input
+- The six integrity checks (Return Path / Upward Feed / Reward Schedule Fit / Session Exit Criteria / Loop Decay Risk / Pillar Coverage) and their order
+- The invert-reasoning frame: "What would have to be true for this loop structure to fail structurally?"
+- Priority classification scheme (Structural / Risk / Watch)
+- **Default lens:** `council-socrates` on every Structural finding — "What would have to be true for this finding to be wrong? Is there a design intent we missed?"
 
 **Standalone use:** when invoked as `--phase check` and a prior output exists at `game-design/loops/[slug]-loops-[scope].md`, read that file before running. This makes Phase 4 useful as a recurring design-review tool for teams who suspect their loop has decayed mid-production.
 
 **Invert-reasoning invocation (all depth levels):** before running the six checks, ask: *"What would have to be true for this loop structure to fail — not at the micro level, but structurally? What is the load-bearing assumption the whole hierarchy rests on?"* This frames the check as adversarial diagnosis, not rubber-stamping.
 
-**Six integrity checks:**
+**Work (after approval):** Six integrity checks:
 
 1. **Return Path** — Does each micro-loop's Return step produce a state that drives re-entry into that verb? Label each: **Driven** (mechanical return) / **Intrinsic** (player self-motivates) / **Absent** (no driver identified). *Absent* is a finding; *Intrinsic* is a flag worth watching.
 
@@ -474,6 +528,8 @@ Do not:
 This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md). The agent works *with* the caller, not just *for* them.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
 - **fast** — minimal discovery preambles (one `AskUserQuestion` per phase only if a critical input is missing); verb test still mandatory; integrity check runs all six items; produce map, single review at end
 - **normal** (default) — full discovery preambles per phase, refinement loops between phases, collaborative final review

@@ -1,5 +1,5 @@
 ---
-description: "Guides creation of a Game Concept Document (GCD) through structured Socratic dialogue covering premise, player fantasy, genre positioning, system pillars, target audience, tone, monetization, and success metrics. Use when the user wants to develop a new game concept, flesh out a game idea, write a game pitch, or create a concept document at a PM/strategy level above architecture and implementation. Outputs a single markdown file to game-design/concepts/[slug]-concept.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The 8-section workflow is already Socratic by construction; `--depth` controls upstream discovery and downstream stress-testing of the elevator pitch and pillars."
+description: "Guides creation of a Game Concept Document (GCD) through structured Socratic dialogue covering premise, player fantasy, genre positioning, system pillars, target audience, tone, monetization, and success metrics. Use when the user wants to develop a new game concept, flesh out a game idea, write a game pitch, or create a concept document at a PM/strategy level above architecture and implementation. Every phase requires `ExitPlanMode` approval before drafting. Outputs a single markdown file to game-design/concepts/[slug]-concept.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The 8-section workflow is already Socratic by construction; `--depth` controls upstream discovery and downstream stress-testing of the elevator pitch and pillars."
 ---
 
 # Brainstorming a Game Concept
@@ -66,9 +66,36 @@ Default roster: 2 dispatches. Default + all context-derived: 6. Below the >10 co
 
 1. **Roster confirmation gate** — fires after the existing input-confirmation step and before any GCD section drafting. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and the cross-section reconciliation step. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the GCD includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the GCD includes:
    - `## Contributing Agents` — which agents authored which sections
    - `## Points of Disagreement` (when surfaced) — common locations: pillars (creative-director's pillar candidates) vs Monetization (head-of-product's business-model candidates) — when these don't align, surface explicitly.
+
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
 
 ## Workflow
 
@@ -90,32 +117,52 @@ GCD Progress for [slug]:
 - [ ] File written to game-design/concepts/[slug]-concept.md
 ```
 
-### Section 1 — Premise & Elevator Pitch
+### Phase 1: Premise & Player Fantasy (Sections 1–2)
 
-Ask in order:
+**Objective:** Lock the elevator pitch and Player Fantasy — the creative spine every other section anchors to.
+
+**Plan must cover:**
+- The working title / hook hypothesis the team is bringing in
+- Whether the user is GCDing the "safe" version or the version they actually want to make
+- Sources to read for prior fantasy / premise statements (pitch decks, prior briefs)
+- Mechanic-language to forbid during Section 2 drafting
+- **Default lens:** `council-feynman` on Player Fantasy — strip "fun" or "engaging" down to *what specifically* the player feels, when, and why
+
+**Work (after approval):**
+
+*Section 1 — Premise & Elevator Pitch.* Ask in order:
 1. "In one sentence, what is this game?"
 2. "If you had 30 seconds in an elevator, what would you say?"
 
-Draft a 2–3 sentence elevator pitch. Confirm before proceeding.
+Draft a 2–3 sentence elevator pitch. Confirm before proceeding. **Rule:** If the answer requires more than 3 sentences, the concept is unclear. Push back gently and ask the user to find the core hook.
 
-**Rule:** If the answer requires more than 3 sentences, the concept is unclear. Push back gently and ask the user to find the core hook.
-
-### Section 2 — Player Fantasy
-
-Ask Player Fantasy questions **before** mechanics. This order is non-negotiable.
+*Section 2 — Player Fantasy.* Ask Player Fantasy questions **before** mechanics. This order is non-negotiable.
 
 Ask in order:
 1. "What does the player feel while playing?"
 2. "What would a player tell a friend the morning after a great session?"
 3. "What is the peak emotional moment of a typical play session?"
 
-Draft a Player Fantasy paragraph using sensory and emotional language. Avoid mechanic-words ("crafting," "loot," "respawn").
+Draft a Player Fantasy paragraph using sensory and emotional language. Avoid mechanic-words ("crafting," "loot," "respawn"). **Rule:** If the user starts describing mechanics ("they craft items, then..."), redirect: "We'll get to mechanics later. What does that *feel* like?"
 
-**Rule:** If the user starts describing mechanics ("they craft items, then..."), redirect: "We'll get to mechanics later. What does that *feel* like?"
+**Refinement (normal+):** "Does the elevator pitch make a stranger curious, or only polite? Does the Player Fantasy avoid mechanic-words while still feeling specific?"
 
-### Section 3 — Genre & Market Position
+---
 
-Ask in order:
+### Phase 2: Genre Position & Core Pillars (Sections 3–4)
+
+**Objective:** Place the concept in the market and translate the fantasy into 3–5 named pillars.
+
+**Plan must cover:**
+- The 2–3 reference games the user keeps top-of-mind (and any they're trying not to mention)
+- Differentiator hypothesis going in
+- Working set of pillar candidates and which Player Fantasy elements they serve
+- How "more than 5 pillars" cases will be triaged into core vs supporting
+- **Default lens:** `council-socrates` on pillars — every "this game needs system X" has 1–2 unstated assumptions about how the game is played; `council-kahneman` on Section 3 differentiation — most teams overestimate how different they are from references
+
+**Work (after approval):**
+
+*Section 3 — Genre & Market Position.* Ask in order:
 1. "What genre or genres does this sit in?"
 2. "Name 2–3 existing games this concept reminds you of."
 3. "How is this different from those games?"
@@ -123,9 +170,7 @@ Ask in order:
 
 Draft a Genre & Market Position paragraph that names the genre, lists 2–3 reference games, and articulates the differentiator in one sentence.
 
-### Section 4 — Core System Pillars
-
-A pillar is a top-level system the game cannot exist without. 3–5 maximum. More than 5 means the concept is unfocused.
+*Section 4 — Core System Pillars.* A pillar is a top-level system the game cannot exist without. 3–5 maximum. More than 5 means the concept is unfocused.
 
 Ask:
 1. "What are the 3–5 core systems this game is built on? Name them."
@@ -138,9 +183,24 @@ Draft a list. Each pillar gets:
 
 **Rule:** If the user proposes more than 5 pillars, ask which 1–2 are *supporting* rather than *core* — those go in briefs later, not here.
 
-### Section 5 — Target Audience
+**Refinement (normal+):** "Which pillar is most likely a Section-2-disguised-as-Section-4 (a fantasy beat with no concrete system underneath)? Which differentiator claim wouldn't survive a Feynman strip?"
 
-Ask in order:
+---
+
+### Phase 3: Audience & Tone (Sections 5–6)
+
+**Objective:** Name the specific player this is for and lock the tonal direction-of-travel.
+
+**Plan must cover:**
+- Existing audience hypotheses, personas, or research the team is anchoring on
+- Exclusion candidates — players this is explicitly *not* for
+- Tonal references (films / games / art styles) and their accuracy as anchors
+- Where the line is between "Tone" and "Art Bible" so Section 6 doesn't sprawl
+- **Default lens:** `council-kahneman` on audience — confirmation bias toward "everyone will love this"; recency bias toward last week's tonal reference
+
+**Work (after approval):**
+
+*Section 5 — Target Audience.* Ask in order:
 1. "Who plays this game? Describe one specific player."
 2. "What other games does this player love?"
 3. "What play context — solo evening, co-op weekend, mobile commute?"
@@ -148,9 +208,7 @@ Ask in order:
 
 Draft an Audience paragraph naming primary and secondary audience, play context, and exclusions.
 
-### Section 6 — Tone & Visual Direction
-
-Direction-of-travel only, not an art bible. 2–3 sentences.
+*Section 6 — Tone & Visual Direction.* Direction-of-travel only, not an art bible. 2–3 sentences.
 
 Ask:
 1. "What is the emotional tone — playful, somber, tense, contemplative?"
@@ -159,27 +217,38 @@ Ask:
 
 Draft a Tone paragraph. Do not specify color palettes, character designs, or UI styles — those belong in a separate Art Bible.
 
-### Section 7 — Monetization Model
+**Refinement (normal+):** "Does the Audience paragraph pick someone specific enough to recognize at a convention, or is it a demographic shrug? Is the Tone paragraph committing, or hedging?"
 
-Ask:
+---
+
+### Phase 4: Monetization & Success Metrics (Sections 7–8)
+
+**Objective:** Capture commercial shape — monetization model and the few metrics that define success — without inventing numbers.
+
+**Plan must cover:**
+- Decided monetization model vs explicit "TBD" — and platform/publisher constraints
+- Existing target numbers (or absence of them) for retention/engagement/revenue
+- Whether the success-metrics list will be product-strategy-grade or placeholder
+- Any live-service shape that pulls `live-ops-designer` into the context-derived roster
+- **Default lens:** `council-feynman` on Success Metrics — strip "engagement" down to *which population* and *what specific behavior*
+
+**Work (after approval):**
+
+*Section 7 — Monetization Model.* Ask:
 1. "How does this game make money — premium, F2P, subscription, ad-supported, or none yet?"
 2. "If F2P or live-service: what do players pay for?"
 3. "Are there constraints from the platform or publisher?"
 
-Draft a Monetization paragraph. If the user has not decided, document that explicitly: "Monetization model TBD. Constraints: [list]."
+Draft a Monetization paragraph. If the user has not decided, document that explicitly: "Monetization model TBD. Constraints: [list]." **Rule:** Do not invent monetization. If the user says "not sure," capture that as the answer.
 
-**Rule:** Do not invent monetization. If the user says "not sure," capture that as the answer.
-
-### Section 8 — Success Metrics
-
-Ask:
+*Section 8 — Success Metrics.* Ask:
 1. "What does success look like 6 months after launch?"
 2. "What is the single most important metric for this game?"
 3. "What retention or engagement targets does the team have?"
 
-Draft a Success Metrics list. Use specific numbers if the user provides them; otherwise capture qualitative goals with the note "(target TBD)."
+Draft a Success Metrics list. Use specific numbers if the user provides them; otherwise capture qualitative goals with the note "(target TBD)." **Rule:** Do not invent numbers. Empty metrics with TBD markers are better than fabricated ones.
 
-**Rule:** Do not invent numbers. Empty metrics with TBD markers are better than fabricated ones.
+**Final review (normal+):** Pause: "Which section, if removed, would weaken the others most? That's the GCD's spine — does it actually hold together? Which section feels generic enough to swap into another game's GCD? That's where the document fails to commit." Re-read the elevator pitch out loud and ask: "Would a stranger be curious after hearing this?" Confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
@@ -265,8 +334,10 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if working title/premise is missing; lighter pillar challenge; per-section workflow as written; produce GCD with single end review
-- **normal** (default) — discovery preamble below, per-section confirmation as already written, refinement loop before final write, collaborative review
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — lighter pillar challenge; per-section workflow as written; per-phase Plan Gates still apply; single end-of-flow refinement
+- **normal** (default) — discovery preamble below, per-section confirmation as already written, refinement loop per phase, collaborative review
 - **deep** — everything in normal plus business-panel-lens prompts at Player Fantasy and Pillars (Christensen, Drucker), aggressive challenge to "this is differentiated" claim in Section 3
 
 ### Discovery preamble (normal+)

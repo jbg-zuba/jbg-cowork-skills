@@ -1,5 +1,5 @@
 ---
-description: "Synthesize post-launch / mid-production signals into a thematically-organized, prioritized opportunity backlog ready for the persistent `opportunity-solution-tree`. Consumes raw feature requests + (optional) `sentiment-analysis` outputs + (optional) `cohort-analysis` outputs + (optional) raw playtest notes, with graceful 1-source fallback (single-source themes are flagged for low confidence). Produces opportunities (not features), grouped by theme, prioritized by Opportunity Score (Importance × (1 − Satisfaction)) × Reach, with rationale and Open Questions per top opportunity. Surfaces contradictions across sources rather than hiding them. Replaces the prior `analyze-feature-requests` skill, expanded to handle multi-source synthesis. Use when reviewing community feedback, processing playtest signals, or refreshing the OST opportunity layer with real-data signals. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md`."
+description: "Synthesize post-launch / mid-production signals into a thematically-organized, prioritized opportunity backlog ready for the persistent `opportunity-solution-tree`. Consumes raw feature requests + (optional) `sentiment-analysis` outputs + (optional) `cohort-analysis` outputs + (optional) raw playtest notes, with graceful 1-source fallback (single-source themes are flagged for low confidence). Produces opportunities (not features), grouped by theme, prioritized by Opportunity Score (Importance × (1 − Satisfaction)) × Reach, with rationale and Open Questions per top opportunity. Surfaces contradictions across sources rather than hiding them. Replaces the prior `analyze-feature-requests` skill, expanded to handle multi-source synthesis. Use when reviewing community feedback, processing playtest signals, or refreshing the OST opportunity layer with real-data signals. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md`."
 ---
 
 # Signal Triage
@@ -67,7 +67,7 @@ This skill produces an artifact whose value comes from synthesis across signal t
 
 ### Dispatch
 
-Parallel within step. Step 1 (sources) and Step 2 (translation) run all Defaults in parallel — each agent processes the signal types they own. Step 3 (theme grouping) and Step 4 (prioritization) are led by `head-of-product` with all contributions in context.
+Parallel within phase. Phase 1 (sources + signal translation) runs all Defaults in parallel — each agent processes the signal types they own. Phase 2 (theme grouping + scoring) is led by `head-of-product` with all contributions in context.
 
 ### Cost note
 
@@ -75,21 +75,58 @@ Default roster: 3 dispatches. Default + all context-derived: 7. Below the >10 co
 
 ### Workflow gates added by this protocol
 
-1. **Roster confirmation gate** — fires after Step 1 (source confirmation) and before Step 2. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
-2. **Open Question batching gate** — fires between agent return and Step 3 theme grouping. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the synthesis report includes:
+1. **Roster confirmation gate** — fires after Phase 1 source confirmation and before signal translation. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
+2. **Open Question batching gate** — fires between agent return and Phase 2 theme grouping. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the synthesis report includes:
    - `## Contributing Agents` — which agents contributed per signal type, what each emphasized
    - `## Points of Disagreement` (when surfaced) — common location: `community-manager` says "broad pattern across qualitative sources" while `analytics-engineer` says "small cohort but high churn impact." Capture the disagreement explicitly — it's signal, not noise.
 
 ## Workflow
 
-### Step 1 — Confirm sources and outcome
+---
 
-Confirm what signal sources are available and the outcome being optimized. If only one source exists, state explicitly that this is a single-source triage and patterns may be biased toward that source's bias (e.g., feature-requests-only over-indexes squeaky-wheel customers; sentiment-only over-indexes loud emotional moments; cohort-only misses qualitative texture).
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
 
-### Step 2 — Translate signals into opportunities
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
 
-For each signal source, walk through the items and translate them into customer-perspective opportunities:
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
+### Phase 1: Source Confirmation & Signal Translation
+
+**Objective:** Confirm the available signal sources and the outcome being optimized; translate every signal into customer-perspective opportunities (not features).
+
+**Plan must cover:**
+- Outcome being optimized (concrete, measurable)
+- Signal sources available + whether this is single-source (flag bias explicitly) or multi-source
+- Translation protocol: feature requests → underlying customer need; sentiment → abandonment / frustration framing; cohort → behavioral-wall framing
+- Source-specific bias risks (squeaky-wheel for feature-requests, loud moments for sentiment, missing qualitative texture for cohort-only)
+- Caller materials that could inform translation (interview snippets, support transcripts, playtest notes)
+- **Default lens:** `council-feynman` on each signal — "Strip the surface request down to the underlying job. What's the player actually trying to do?"
+
+**Work (after approval):**
+
+*Confirm sources and outcome.* Confirm what signal sources are available and the outcome being optimized. If only one source exists, state explicitly that this is a single-source triage and patterns may be biased toward that source's bias (e.g., feature-requests-only over-indexes squeaky-wheel customers; sentiment-only over-indexes loud emotional moments; cohort-only misses qualitative texture).
+
+*Translate signals into opportunities.* For each signal source, walk through the items and translate them into customer-perspective opportunities:
 
 - A feature request "I want a daily login bonus" → opportunity "Players struggle to feel rewarded for returning to the game"
 - A sentiment cluster "frustration with matchmaking wait times" → opportunity "Players abandon when matchmaking takes too long"
@@ -97,9 +134,26 @@ For each signal source, walk through the items and translate them into customer-
 
 **Rule:** Never translate a feature request directly into a feature in the backlog. Always extract the underlying customer need.
 
-### Step 3 — Group by theme
+**Refinement (normal+):** "Which signal would the team most want to dismiss as 'not representative'? Resistance is informative. Which translation feels like it's smuggling in a feature instead of surfacing a job?"
 
-Cluster opportunities into 3–7 themes. Themes should be:
+---
+
+### Phase 2: Theme Grouping, Scoring & Output
+
+**Objective:** Group the translated opportunities into 3–7 themes, score and prioritize via Opportunity Score × Reach, surface contradictions across sources, and write the signal-triage report.
+
+**Plan must cover:**
+- Critical inputs from Phase 1: locked outcome + translated opportunities + source-bias flags
+- Theme rubric: customer-perspective phrased, non-overlapping, tied to the outcome; cap 3–7
+- Single-source themes flagged for low confidence
+- Scoring protocol: Importance × (1 − Satisfaction) × Reach; how Reach will be estimated and labeled (qualitative vs. absolute)
+- How contradictions across sources will be surfaced (not hidden)
+- Output path: `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md`
+- **Default lens:** `council-kahneman` on scoring — squeaky-wheel, recency, availability, confirmation. Live-game signal triage is a bias minefield.
+
+**Work (after approval):**
+
+*Group by theme.* Cluster opportunities into 3–7 themes. Themes should be:
 
 - Customer-perspective phrased
 - Distinguishable from one another (no overlap)
@@ -107,9 +161,7 @@ Cluster opportunities into 3–7 themes. Themes should be:
 
 For each theme, capture which signal sources contributed. Single-source themes are flagged for low confidence.
 
-### Step 4 — Score and prioritize
-
-For each opportunity, score:
+*Score and prioritize.* For each opportunity, score:
 
 - **Importance** — how much does this matter to the customers it affects? (1–10, normalized 0–1)
 - **Satisfaction** — how well is this currently solved? (1–10, normalized 0–1; lower = bigger gap)
@@ -118,9 +170,23 @@ For each opportunity, score:
 
 Rank top 5–10 opportunities. Note where confidence is low (single-source, small-reach, or contradictory signals).
 
+*Write the report* to `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md` per the Output file format below.
+
+**Final review (normal+):** Summarize the top 3 + a contrarian-pick from below the cut + any contradictions surfaced across sources, and confirm: "Ready to lock, or revise?"
+
+### Depth modes (`--depth`)
+
+Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — minimal discovery; single-lens (`head-of-product`); skip Pattern B; lighter contradiction surfacing; single final review
+- **normal** (default) — full discovery preamble below, Pattern B agent consult, full theme grouping + scoring + refinement loop
+- **deep** — everything in normal plus business-panel-lens prompts at synthesis and aggressive cross-source contradiction interrogation
+
 ### Discovery preamble (normal+)
 
-Before scoring, ask via `AskUserQuestion`:
+Before Phase 2 scoring, ask via `AskUserQuestion`:
 
 - *What pattern across signals are you seeing but haven't named yet? Unnamed patterns are usually the most informative.*
 - *Which voice is over-represented vs. what the silent majority is doing? Squeaky-wheel and selection bias are the #1 failure modes here.*

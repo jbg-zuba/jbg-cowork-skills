@@ -1,5 +1,5 @@
 ---
-description: "Helps the caller frame a high-quality Outcome statement for the OST — the top layer of the Opportunity Solution Tree. Pulls from available sources (GCD Section 8 success metrics, product-strategy Phase 3 launch readiness, post-launch metric drift, stakeholder priorities) to produce 2–3 candidate Outcome statements, applies quality checks (specific / measurable / time-bound / tied to player fantasy or business goal), and recommends one. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op init` or `--op add --layer outcome`) or to be added to the tree via `explore-ost`. Use when starting a new OST scope, when an existing Outcome feels vague or stale, at phase transitions (concept → MVP → launch → post-launch), or when post-launch metric drift demands a re-framed Outcome. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs a derivation log to claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md for traceability."
+description: "Helps the caller frame a high-quality Outcome statement for the OST — the top layer of the Opportunity Solution Tree. Pulls from available sources (GCD Section 8 success metrics, product-strategy Phase 3 launch readiness, post-launch metric drift, stakeholder priorities) to produce 2–3 candidate Outcome statements, applies quality checks (specific / measurable / time-bound / tied to player fantasy or business goal), and recommends one. Every phase requires `ExitPlanMode` approval before work begins. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op init` or `--op add --layer outcome`) or to be added to the tree via `explore-ost`. Use when starting a new OST scope, when an existing Outcome feels vague or stale, at phase transitions (concept → MVP → launch → post-launch), or when post-launch metric drift demands a re-framed Outcome. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs a derivation log to claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md for traceability."
 ---
 
 # Defining an Outcome
@@ -37,6 +37,32 @@ Do not use for:
    - `stakeholder` — pull from leadership / publisher / partner ask
    - If omitted, the skill asks which sources are available
 
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
 ## Workflow
 
 ```
@@ -50,9 +76,20 @@ Define-Outcome Progress for [slug] / [scope]:
 - [ ] Derivation log written
 ```
 
-### Step 1 — Discovery preamble
+### Phase 1: Discovery & Source Survey
 
-Ask via `AskUserQuestion`:
+**Objective:** Establish what's prompting the Outcome work and inventory the candidate sources (GCD / product-strategy / current metrics / stakeholder priorities).
+
+**Plan must cover:**
+- Trigger (new scope / refinement / phase transition / metric drift / stakeholder ask) and whether this is refining an existing Outcome
+- Which sources will be read (and which are explicitly absent — flag with the "No GCD found at..." pattern)
+- If refining an existing Outcome: what's wrong with the current statement (vague / wrong metric / wrong horizon / stale)
+- Scope flag (product / feature / flow) and how it constrains source weighting
+- **Default lens:** `council-kahneman` on source selection — confirmation bias toward the source that supports a pre-existing answer; recency bias toward the most recent metric drift
+
+**Work (after approval):**
+
+*Discovery preamble.* Ask via `AskUserQuestion`:
 - *What's prompting the need for an Outcome right now? New project? Phase transition? Metric problem? Stakeholder ask?*
 - *Which sources do you want to draw from? GCD Section 8 / product-strategy / current metrics / stakeholder priorities?*
 - *Is there an existing Outcome you're refining, or a fresh one being born?*
@@ -60,9 +97,7 @@ Ask via `AskUserQuestion`:
 If refining an existing Outcome, also ask:
 - *What's wrong with the current statement? Vague? Wrong metric? Wrong time horizon? Stale because the project shifted?*
 
-### Step 2 — Survey sources
-
-Pull from each available source:
+*Survey sources.* Pull from each available source:
 
 - **GCD Section 8 (Success Metrics)** — the GCD's authored success metrics are the canonical Outcome candidates for product scope. Read the section; surface 1–2 candidate Outcomes from it.
 - **product-strategy Phase 3 (Launch Readiness)** — strategic success criteria from product strategy. Often more rigorously framed than GCD metrics.
@@ -71,9 +106,24 @@ Pull from each available source:
 
 If a source isn't available, flag explicitly: "No GCD found at `game-design/concepts/[slug]-concept.md`; skipping that source."
 
-### Step 3 — Draft 2–3 candidate Outcome statements
+**Refinement (normal+):** "Which source is the team over-weighting because it tells them what they already want to hear?"
 
-Each candidate should include:
+---
+
+### Phase 2: Candidate Drafting & Quality Test
+
+**Objective:** Draft 2–3 candidate Outcome statements with real variation, then run the Outcome Quality Test against each.
+
+**Plan must cover:**
+- Variation axes to span across candidates (player-facing vs business-facing; short vs long horizon; discovery vs launch vs post-launch)
+- The Outcome Quality Test dimensions and how each will be judged (Specific / Measurable / Time-bound / Anchored / Honest / Right scope)
+- Threshold for "kill or rewrite" (≥2 quality-check failures)
+- Whether Pattern B agents are dispatched in this phase — `head-of-product`, `game-designer`, `analytics-engineer` reviewing candidates in parallel
+- **Default lens:** `council-feynman` on Outcome statements — strip "engagement" / "growth" / "satisfaction" down to *which population* and *what specific behavior change*
+
+**Work (after approval):**
+
+*Draft 2–3 candidate Outcome statements.* Each candidate should include:
 
 - **Statement** — one sentence, specific
 - **Metric** — the measurable indicator (with target value if possible)
@@ -86,9 +136,7 @@ Surface candidates that legitimately differ — not three flavors of the same Ou
 - *Short-horizon vs long-horizon* (D7 vs Year-1)
 - *Discovery-phase vs launch-phase vs post-launch* (concept validation vs adoption vs sustained engagement)
 
-### Step 4 — Apply quality checks
-
-For each candidate, run the **Outcome Quality Test:**
+*Apply quality checks.* For each candidate, run the **Outcome Quality Test:**
 
 | Check | Pass criteria | Common failure |
 |---|---|---|
@@ -101,9 +149,25 @@ For each candidate, run the **Outcome Quality Test:**
 
 Document failures explicitly. If a candidate fails ≥2 checks, recommend killing or rewriting it.
 
-### Step 5 — Recommend one
+**Refinement (normal+):** "Which candidate did we draft to look good against the Quality Test rather than to genuinely test a different strategic choice?"
 
-Surface the recommended Outcome with:
+---
+
+### Phase 3: Recommendation & Derivation Log
+
+**Objective:** Recommend one Outcome with rationale, confirm with caller, and write the derivation log.
+
+**Plan must cover:**
+- Ranking criteria across candidates (Quality Test scores, strategic leverage, telemetry feasibility, runner-up note)
+- What kinds of Opportunities the chosen Outcome should drive (sets reader expectations for the OST below it)
+- Open questions to flag (e.g., telemetry assumed but not confirmed)
+- Hand-off targets (`explore-ost` / `opportunity-solution-tree --op init` / `--op add --layer outcome`)
+- File path confirmation for `claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`
+- **Default lens:** `council-kahneman` on the chosen recommendation — is this winning because the evidence supports it, or because it's the one the team already preferred?
+
+**Work (after approval):**
+
+*Recommend one.* Surface the recommended Outcome with:
 - The statement, metric, time horizon, source
 - Why it ranks above the other candidates
 - What the OST team should expect this Outcome to drive (which kinds of Opportunities will fit under it)
@@ -111,14 +175,14 @@ Surface the recommended Outcome with:
 
 Ask the caller: "Lock this Outcome and write the derivation log? Or revise?"
 
-### Step 6 — Write the derivation log
-
-Output file: `claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`. The log captures:
+*Write the derivation log.* Output file: `claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`. The log captures:
 - Context (what prompted this run)
 - All candidate Outcomes considered
 - Quality-check results per candidate
 - The recommended Outcome with rationale
 - Hand-off note: what to do with this Outcome (route to `explore-ost` or `opportunity-solution-tree --op init` / `--op add --layer outcome`)
+
+**Final review (normal+):** Pause: "If we lock this Outcome and the OST grows under it for 3 months, what's the risk we'll regret the framing? Is there a candidate we shelved that we should re-examine?" Summarize the recommended Outcome + the runner-up + the strongest disagreement (if any) and confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
@@ -204,9 +268,10 @@ Default roster: 3 dispatches. Default + all context-derived: 8. Below the >10 co
 
 ### Workflow gates added by this protocol
 
-1. **Roster confirmation gate** — fires after Step 1 (discovery preamble) and before Step 3 (candidate drafting). Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option.
-2. **Open Question batching gate** — fires between agent return and Step 5 (recommendation). Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the derivation log includes:
+1. **Roster confirmation gate** — fires after Phase 1 (Discovery & Source Survey) and before Phase 2 (Candidate Drafting). Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option.
+2. **Open Question batching gate** — fires between agent return and Phase 3 (Recommendation & Derivation Log). Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the derivation log includes:
    - `## Contributing Agents` — which agents reviewed which candidates
    - `## Points of Disagreement` (when surfaced) — common location: `head-of-product` favors a business-facing Outcome (ARPDAU); `game-designer` favors a player-facing one (retention). Surface the disagreement so the caller's choice is informed.
 
@@ -216,7 +281,9 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery (one `AskUserQuestion` if context unclear); single-lens (head-of-product); skip Pattern B; produce one candidate; brief quality check; lock or revise
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — single-lens (head-of-product); skip Pattern B; per-phase Plan Gates still apply; may produce one candidate with brief quality check rather than 2–3; single end-of-flow refinement
 - **normal** (default) — full discovery preamble, Pattern B agent consult, 2–3 candidates with full quality checks, refinement loop on the recommendation
 - **deep** — everything in normal plus business-panel-lens prompts at synthesis (Christensen JTBD on whether the Outcome maps to a player job; Drucker on whether the Outcome is the *right* thing to be effective at, not just the easy thing to measure)
 

@@ -1,5 +1,5 @@
 ---
-description: "Designs the **operational layer** of a live-service strategy: content cadence, seasonal structure, monetization rhythm, and content production load. Consumes the **gameplay macro-loop structure** (daily / weekly / seasonal / lifecycle) from `map-game-loops` rather than re-deriving it — this skill is the post-launch operational plan that runs *on top of* the loop map's macro-loop layer, adding production-cost annotation, monetization touchpoints, ethics flags, and risk surfacing per loop level. The gameplay-loop work itself (Return drivers, Reward Schedule Fit, Pillar Coverage) lives in `map-game-loops`; this skill should be invoked by the `live-ops-designer` agent after `map-game-loops` has been run with the live-ops lens. Operates from the GCD's monetization and success metrics sections plus the macro-loop output of `map-game-loops`; does not design individual events, mechanics, or content. Use when the user asks to plan live ops, design a season, structure cadence, or build a content roadmap. Outputs a strategy document to game-design/live-ops/[slug]-live-ops-strategy.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Designs the **operational layer** of a live-service strategy: content cadence, seasonal structure, monetization rhythm, and content production load. Consumes the **gameplay macro-loop structure** (daily / weekly / seasonal / lifecycle) from `map-game-loops` rather than re-deriving it — this skill is the post-launch operational plan that runs *on top of* the loop map's macro-loop layer, adding production-cost annotation, monetization touchpoints, ethics flags, and risk surfacing per loop level. The gameplay-loop work itself (Return drivers, Reward Schedule Fit, Pillar Coverage) lives in `map-game-loops`; this skill should be invoked by the `live-ops-designer` agent after `map-game-loops` has been run with the live-ops lens. Operates from the GCD's monetization and success metrics sections plus the macro-loop output of `map-game-loops`; does not design individual events, mechanics, or content. Every phase requires `ExitPlanMode` approval before work begins. Use when the user asks to plan live ops, design a season, structure cadence, or build a content roadmap. Outputs a strategy document to game-design/live-ops/[slug]-live-ops-strategy.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Designing Live-Ops Strategy
@@ -50,6 +50,30 @@ The cross-domain inputs (production-cost annotation per macro-loop level, moneti
 
 For loop-structure work (Return drivers, Reward Schedule Fit, Pillar Coverage), invoke `map-game-loops` *first* — that skill is Both-pattern and orchestrates the loop-structure consult. `design-live-ops` runs *on top of* the loop map's output.
 
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+---
+
 ## Workflow
 
 Copy this checklist and update as you progress:
@@ -68,9 +92,21 @@ Live-Ops Strategy for [slug]:
 - [ ] Strategy written
 ```
 
-### Step 1 — Cadence
+### Phase 1: Cadence & Seasonal Structure
 
-Cadence is how often the live game changes meaningfully for players.
+**Objective:** Choose a cadence the team can actually sustain and sketch the season shape that fits it.
+
+**Plan must cover:**
+- GCD reference confirmed and Section 7 (live-service model verified) read
+- Team production capacity (artists / designers / narrative) and existing post-launch commitments
+- Platform constraints (mobile cert windows, console submission cycles, subscription billing)
+- Aspirational-vs-realistic cadence delta — to be flagged as a risk if mismatched
+- Player-fantasy alignment with season shape (contemplative games shouldn't have hype-cycle pacing)
+- **Default lens:** `council-kahneman` — teams default to the cadence of competitors, not the cadence the team can actually sustain
+
+**Work (after approval):**
+
+*Cadence.* Cadence is how often the live game changes meaningfully for players.
 
 Ask:
 1. "How often do you want a new player-facing change — weekly, biweekly, monthly, seasonal?"
@@ -86,9 +122,7 @@ Common cadences:
 - **Monthly drops** — common for narrative or RPG live services.
 - **Seasonal (every 2–3 months)** — common for battle-pass-driven games.
 
-### Step 2 — Seasonal structure
-
-A season is the largest unit of live-ops planning. Define:
+*Seasonal structure.* A season is the largest unit of live-ops planning. Define:
 
 - **Length** — typical 8–12 weeks
 - **Theme structure** — does each season have a distinct theme? Is there a metanarrative across seasons?
@@ -108,7 +142,22 @@ Week 12: Wind-down + next season tease
 
 Adjust shape based on the player fantasy. A contemplative game shouldn't have hype-cycle pacing; a competitive game shouldn't have slow narrative arcs.
 
-### Step 3 — Operational layer over macro-loops
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored about this cadence + season shape?"
+
+---
+
+### Phase 2: Operational Layer over Macro-Loops
+
+**Objective:** Annotate the existing macro-loop structure from `map-game-loops` with the operational concerns live-ops owns — without redesigning the loops themselves.
+
+**Plan must cover:**
+- Whether `game-design/loops/[slug]-loops-product.md` exists. **If not, stop and recommend running `map-game-loops` first.** A live-ops plan without a loop map is operating on guesses.
+- The macro-loop levels (Session / Progression / Lifecycle + any daily/weekly/seasonal sub-tier hooks) to be annotated
+- Any Loop Decay Risks flagged by `map-game-loops` that the operational layer must answer
+- Annotation dimensions per loop: operational hook, production cost (S/M/L team-weeks), monetization touchpoint, ethics flag (absence-punishment), failure mode, player-fantasy connection
+- **Default lens:** `council-meadows` on retention loops — daily / weekly / seasonal loops interact; mapping the interactions surfaces hidden dependencies
+
+**Work (after approval):**
 
 This step **does not redesign the loops** — that work lives in `map-game-loops`. Instead, this step takes the existing macro-loop structure (Session / Progression / Lifecycle, plus any sub-tier daily/weekly/seasonal hooks) and annotates each layer with the operational concerns live-ops owns.
 
@@ -127,9 +176,25 @@ This step **does not redesign the loops** — that work lives in `map-game-loops
 
 **Rule:** If `map-game-loops` flagged a Loop Decay Risk for any macro level, the operational layer needs a content / cadence answer to it. A live-ops plan that doesn't address an existing loop integrity finding is design debt.
 
-### Step 4 — Monetization rhythm
+**Refinement (normal+):** "Which retention loop would survive a content-production downturn? If all loops require new content, the team has a treadmill, not retention loops."
 
-Connect the GCD's monetization model to a temporal pattern.
+---
+
+### Phase 3: Monetization Rhythm, Production Load & Risks
+
+**Objective:** Connect monetization to a temporal pattern, estimate sustainable production load, and surface explicit live-ops risks.
+
+**Plan must cover:**
+- GCD Section 7 monetization model (battle-pass / store / currencies / subscription / etc.)
+- Per-season deliverable inventory and producer-role assignments (art / design / narrative)
+- Sustainability assessment per deliverable (Yes / No / Risk), with the goodwill-vs-revenue tradeoff named
+- Common risk patterns to scan (hamster wheel, treadmill, monetization drift, platform fragility, audience exhaustion)
+- Open questions to fold into the artifact
+- **Default lens:** `council-meadows` on monetization rhythm — economy and engagement loops interact; aggressive monetization can starve the retention loops that fund it
+
+**Work (after approval):**
+
+*Monetization rhythm.* Connect the GCD's monetization model to a temporal pattern.
 
 For battle-pass / season-pass models:
 
@@ -150,9 +215,7 @@ For currencies:
 
 Always document the trade-off being made: more aggressive monetization buys revenue at the cost of player goodwill.
 
-### Step 5 — Content production load
-
-Estimate ongoing production load:
+*Content production load.* Estimate ongoing production load:
 
 - Per season: how much new content (cosmetics, narrative, balance changes) is committed?
 - Who produces it? (Art capacity, design capacity, narrative capacity)
@@ -160,15 +223,15 @@ Estimate ongoing production load:
 
 Surface gaps as risks. A 12-week season requiring 6 weeks of art production is unsustainable.
 
-### Step 6 — Risks
-
-Common live-ops risks to surface explicitly:
+*Risks.* Common live-ops risks to surface explicitly:
 
 - **Hamster wheel** — engagement loops dominate intrinsic appeal; player fantasy degrades
 - **Content treadmill** — production can't keep up with cadence; quality drops
 - **Monetization drift** — store pressure crowds out gameplay focus
 - **Platform fragility** — single-platform live-ops vulnerability (cert delays, policy changes)
 - **Audience exhaustion** — same loop repeated for 18+ months without evolution
+
+**Final review (normal+):** Pause: "What feels wrong, overconfident, or under-explored?" Summarize the cadence + capacity reality + retention-loop hooks and confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
@@ -283,8 +346,10 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if cadence/capacity are unclear; lighter thinking-lens invocations; produce draft, single review at end
-- **normal** (default) — discovery preamble below, refinement loop before locking each step, collaborative final review
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — lighter thinking-lens invocations; per-phase Plan Gates still apply; single end-of-flow refinement
+- **normal** (default) — discovery preamble below, per-phase refinement loop, collaborative final review
 - **deep** — everything in normal plus business-panel-lens prompts (especially Meadows on retention-loop dynamics), more aggressive research on genre cadence benchmarks
 
 ### Discovery preamble (normal+)

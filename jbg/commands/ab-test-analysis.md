@@ -1,5 +1,5 @@
 ---
-description: "Analyze A/B test results with statistical significance, sample size validation, confidence intervals, and ship/extend/stop recommendations. Use when evaluating experiment results, checking if a test reached significance, interpreting split test data, or deciding whether to ship a variant. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analysis/[slug]-ab-test-[YYYY-MM-DD].md`."
+description: "Analyze A/B test results with statistical significance, sample size validation, confidence intervals, and ship/extend/stop recommendations. Use when evaluating experiment results, checking if a test reached significance, interpreting split test data, or deciding whether to ship a variant. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analysis/[slug]-ab-test-[YYYY-MM-DD].md`."
 ---
 
 ## A/B Test Analysis
@@ -12,7 +12,43 @@ You are analyzing A/B test results for **$ARGUMENTS**.
 
 If the user provides data files (CSV, Excel, or analytics exports), read and analyze them directly. Generate Python scripts for statistical calculations when needed.
 
-### Instructions
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+---
+
+### Phase 1: Analysis & Recommendation
+
+**Objective:** Validate the experiment, calculate statistical significance, check guardrails, and deliver a ship/extend/stop/investigate recommendation for $ARGUMENTS.
+
+**Plan must cover:**
+- Hypothesis, variant change, primary metric, guardrail metrics
+- Test duration, traffic split, sample sizes
+- Whether raw data is provided (and whether Python scripting is needed) vs. pre-computed metrics
+- Sample-size adequacy frame (target MDE, expected effect size, power target)
+- How borderline / underpowered / SRM-flagged results will be handled
+- **Default lens:** `council-kahneman` — "Are we reading noise as signal because we want this variant to win?"
+
+**Work (after approval):**
 
 1. **Understand the experiment**:
    - What was the hypothesis?
@@ -72,6 +108,8 @@ If the user provides data files (CSV, Excel, or analytics exports), read and ana
 
 Think step by step. Save as markdown. Generate Python scripts for calculations if raw data is provided.
 
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored? If we ran this same test again next quarter, would we expect the same result? If not, what's the source of instability — and is shipping the right move given that?" Before locking the final output, summarize the recommendation + the strongest case against it (devil's advocate), and confirm: "Ready to lock, or revise?"
+
 ---
 
 ## Exploratory mode (`--depth`)
@@ -80,13 +118,15 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if hypothesis or guardrails are unclear; produce stats + recommendation, single review at end
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — lighter discovery; default lens may be skipped if no caller concern triggers it; produce stats + recommendation, single review at end
 - **normal** (default) — discovery preamble below, explicit bias-check before locking the recommendation, refinement loop, collaborative final review
 - **deep** — everything in normal plus business-panel-lens prompts at recommendation, more aggressive stress-testing for p-hacking and selection bias
 
 ### Discovery preamble (normal+)
 
-Before producing the analysis, ask via `AskUserQuestion`:
+Before entering Phase 1's Plan Gate, ask via `AskUserQuestion`. These answers feed directly into Phase 1's plan:
 
 - *Was the primary metric chosen before the test ran, or after looking at data? "After" means you may be reading noise as signal.*
 - *Is anyone on the team emotionally invested in shipping the variant? Watch for motivated reasoning when interpreting marginal p-values.*

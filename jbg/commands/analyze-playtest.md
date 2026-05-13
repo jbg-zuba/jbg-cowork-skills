@@ -1,5 +1,5 @@
 ---
-description: "Structures raw playtest notes, observations, and survey data into actionable design insights — grouping feedback by system, separating what players said from what their behavior meant, identifying patterns across sessions, and producing a prioritized action list. Use when the user has playtest data to analyze, wants to synthesize feedback from multiple sessions, or needs to translate player comments into design decisions. Outputs a markdown report to claudedocs/analysis/[slug]-playtest-[YYYY-MM-DD].md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The existing `--express` flag remains, controlling bias-check scope; `--depth` controls Socratic discovery and thinking-lens depth."
+description: "Structures raw playtest notes, observations, and survey data into actionable design insights — grouping feedback by system, separating what players said from what their behavior meant, identifying patterns across sessions, and producing a prioritized action list. Use when the user has playtest data to analyze, wants to synthesize feedback from multiple sessions, or needs to translate player comments into design decisions. Every phase requires `ExitPlanMode` approval before work begins. Outputs a markdown report to claudedocs/analysis/[slug]-playtest-[YYYY-MM-DD].md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The existing `--express` flag remains, controlling bias-check scope; `--depth` controls Socratic discovery and thinking-lens depth."
 ---
 
 # Analyzing a Playtest
@@ -43,7 +43,7 @@ Do not use for:
 
 ## Express mode (--express flag)
 
-This skill normally runs `council-kahneman` at Step 6.5 to scan the team's interpretations for confirmation bias, sunk cost, availability, planning fallacy, and overconfidence before generating actions. For low-volume or low-stakes playtests, invoke with `--express` to skip the bias check:
+This skill normally runs `council-kahneman` in Phase 3 to scan the team's interpretations for confirmation bias, sunk cost, availability, planning fallacy, and overconfidence before generating actions. For low-volume or low-stakes playtests, invoke with `--express` to skip the bias check:
 
 - The skill will warn before skipping: "Bias detection is the difference between playtest data improving the design and playtest data confirming the team's existing position. Confirm skip?"
 - Use only when: (a) the playtest was very small (1-2 sessions) and the data is clearly directional, (b) the team explicitly ran a bias-check session separately, or (c) the playtest was internal-team-only and limitations are already acknowledged.
@@ -83,9 +83,36 @@ Default roster: 2 dispatches. Default + all context-derived: 7. Below the >10 co
 
 1. **Roster confirmation gate** — fires after the existing playtest-context-confirmation step and before said-vs-did-vs-meant translation. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds (matched to what the playtest covered — e.g., a monetization-focused playtest pulls economy-designer), dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and the action-list compilation. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the playtest report includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the playtest report includes:
    - `## Contributing Agents` — which agents observed which finding types
    - `## Points of Disagreement` (when surfaced) — common location: game-designer's "the mechanic worked, players misunderstood it" vs ux-designer's "the flow failed to teach the mechanic" — same observation, different ownership; surface both.
+
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
 
 ## Workflow
 
@@ -106,15 +133,22 @@ Playtest Analysis for [slug]:
 - [ ] Report written
 ```
 
-### Step 1 — Capture playtest context
+### Phase 1: Setup & Raw Capture
 
-Walk through the five context fields. If the user has them in a header or test plan, summarize them back. If they're vague, push for specifics — "internal team" is a different audience than "naive playtesters" and the analysis differs.
+**Objective:** Confirm playtest context, capture observations verbatim, and group them against the existing system map.
 
-### Step 2 — Capture raw data
+**Plan must cover:**
+- Playtest context (build/version, sessions, players, audience, focus, format) and any vagueness needing pushback
+- Volume and structure of raw data (one block vs session-by-session for >20 observations)
+- Which briefs / GCD sections / system map will be read to ground observations
+- How "Surfaces an undocumented system" cases will be flagged
+- **Default lens:** capture-only — no interpretation in this phase
 
-Take in observations as the user provides them. If the volume is large (>20 distinct observations), suggest grouping the input session-by-session rather than as one block.
+**Work (after approval):**
 
-For each observation, capture:
+*Capture playtest context.* Walk through the five context fields. If the user has them in a header or test plan, summarize them back. If they're vague, push for specifics — "internal team" is a different audience than "naive playtesters" and the analysis differs.
+
+*Capture raw data.* Take in observations as the user provides them. If the volume is large (>20 distinct observations), suggest grouping the input session-by-session rather than as one block. For each observation, capture:
 
 - **What was observed or said** — verbatim where possible
 - **Which player or session** — for cross-referencing
@@ -122,13 +156,26 @@ For each observation, capture:
 
 Do not yet interpret. Just capture.
 
-### Step 3 — Group by system
+*Group by system.* Tie each observation to a system from the system map (or a brief, if briefs exist). If an observation doesn't fit any documented system, flag it as **"Surfaces an undocumented system"** — playtest may have revealed a gap in the design docs.
 
-Tie each observation to a system from the system map (or a brief, if briefs exist). If an observation doesn't fit any documented system, flag it as **"Surfaces an undocumented system"** — playtest may have revealed a gap in the design docs.
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored about this capture and grouping?"
 
-### Step 4 — Apply said-vs-meant translation
+---
 
-For each observation, especially "said" items, ask:
+### Phase 2: Translate & Pattern
+
+**Objective:** Apply said-vs-did-vs-meant discipline to each observation and surface cross-session patterns.
+
+**Plan must cover:**
+- Which observations are highest-signal candidates for translation work
+- Common translation pitfalls to watch (solution-language, ambiguous "too hard," silence-as-signal)
+- Pattern dimensions to cross-check (recurrence, player-type splits, session arc, said-meant gaps)
+- Whether Pattern B agents (game-designer / ux-designer split) are dispatched for this phase
+- **Default lens:** `council-feynman` on "what did the player mean?" — strip the team's interpretation and ask what the observation alone tells you
+
+**Work (after approval):**
+
+*Apply said-vs-meant translation.* For each observation, especially "said" items, ask:
 
 - **What did the player say?** — verbatim
 - **What did the player do?** — behavior at the moment they said it (or didn't say it)
@@ -144,27 +191,38 @@ Common translation patterns to watch for:
 
 **Rule:** Said and Meant must be distinguished in the output. Conflating them costs the team good design data.
 
-### Step 5 — Identify patterns
-
-Across sessions, look for:
+*Identify patterns.* Across sessions, look for:
 
 - **Recurring observations** — same thing flagged by 2+ players is a strong signal
 - **Player-type splits** — does feedback diverge by skill level, prior genre experience, or play style?
 - **Session-arc patterns** — do players hit the same wall at the same point? Same delight at the same moment?
 - **Said-meant gaps** — places where what players said and what they did consistently diverged
 
-### Step 6 — Prioritize findings
+**Refinement (normal+):** "Which translations or patterns feel under-supported by the data? Which feel like the team's preferred reading?"
 
-Each finding gets a priority:
+---
+
+### Phase 3: Prioritize & Bias Check
+
+**Objective:** Assign priority to each finding and run the mandatory `council-kahneman` bias scan on the team's interpretations before any actions are generated.
+
+**Plan must cover:**
+- Priority bands (Blocker / Significant / Polish / Watch-list) and how borderline calls will be handled
+- Whether `--express` is active and the warning protocol if so
+- Specific bias dimensions to scan (confirmation, sunk cost, availability, planning fallacy, overconfidence)
+- How debiased findings will be re-integrated before Phase 4
+- **Default lens:** `council-kahneman` (mandatory unless `--express` with confirmed skip)
+
+**Work (after approval):**
+
+*Prioritize findings.* Each finding gets a priority:
 
 - **Blocker** — design assumption disproven; pillar or core loop affected. Demands attention before continuing.
 - **Significant** — affects feel or pacing materially; likely fix this sprint.
 - **Polish** — real but small; address opportunistically.
 - **Watch-list** — single observation, low frequency, may not generalize. Re-test before acting.
 
-### Step 6.5 — Bias check on interpretations (mandatory before action list)
-
-Before generating the action list, invoke `council-kahneman` against the team's interpretations from Steps 4–6. Playtest data is ambiguous; the team's reading of it is the next-most-likely place a project goes off course.
+*Bias check on interpretations (mandatory before action list).* Before generating the action list, invoke `council-kahneman` against the team's interpretations from Phase 2 and the priority assignments above. Playtest data is ambiguous; the team's reading of it is the next-most-likely place a project goes off course.
 
 Specifically scan for:
 
@@ -174,13 +232,28 @@ Specifically scan for:
 - **Planning fallacy** — Are the proposed actions accounting for the time/scope they'll actually require?
 - **Overconfidence** — Are findings stated with more certainty than the data supports?
 
-For each detected bias, surface the specific interpretation, name the bias, and propose a debiased version. Update the affected findings before proceeding to Step 7.
+For each detected bias, surface the specific interpretation, name the bias, and propose a debiased version. Update the affected findings before proceeding to Phase 4.
 
 This step is the difference between playtest data improving the design and playtest data confirming the team's existing position.
 
-### Step 7 — Generate action list
+**Refinement (normal+):** "Which of these debiased findings does the team most resist? That resistance is itself a finding."
 
-For each Blocker and Significant finding, produce a recommended action with:
+---
+
+### Phase 4: Actions & Open Questions
+
+**Objective:** Convert prioritized, debiased findings into a recommended action list and capture the questions for the next playtest.
+
+**Plan must cover:**
+- Which findings (Blocker / Significant) will generate action items vs which roll to watch-list
+- Owner-role conventions (designer / UI / narrative / programmer team) — never name individuals
+- Which briefs / GCD sections / DDRs each action will connect to
+- Criteria for "open question" — what's genuinely unanswered vs answered-but-low-confidence
+- **Default lens:** `council-meadows` on cross-cutting patterns — which systems are co-failing or co-delighting? (normal+)
+
+**Work (after approval):**
+
+*Generate action list.* For each Blocker and Significant finding, produce a recommended action with:
 
 - **Action** — what to do
 - **Owner** — who should drive it (designer, narrative, UI, programmer team — name the role, not a person)
@@ -188,9 +261,9 @@ For each Blocker and Significant finding, produce a recommended action with:
 
 For Polish findings, a one-line suggestion is enough. Watch-list items become test design notes for the next playtest.
 
-### Step 8 — Capture open questions
+*Capture open questions.* What did this playtest *not* answer? What questions does it raise that the next test should target? These become the seed for the next playtest plan.
 
-What did this playtest *not* answer? What questions does it raise that the next test should target? These become the seed for the next playtest plan.
+**Final review (normal+):** Pause: "What feels wrong, overconfident, or under-explored?" Summarize load-bearing findings (especially Blockers) and confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
@@ -289,12 +362,14 @@ Do not:
 
 ## Exploratory mode (`--depth`)
 
-This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them. Note: `--depth` is *orthogonal* to the existing `--express` flag. `--express` controls whether the Step 6.5 bias check runs; `--depth` controls how Socratic the surrounding analysis is.
+This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them. Note: `--depth` is *orthogonal* to the existing `--express` flag. `--express` controls whether the Phase 3 bias check runs; `--depth` controls how Socratic the surrounding analysis is.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if context is unclear; lighter thinking-lens invocations beyond the mandatory Step 6.5 bias check; produce draft, single review at end
-- **normal** (default) — discovery preamble below, refinement loop before locking the action list, collaborative final review
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate". The mandatory `council-kahneman` bias check in Phase 3 also applies at every depth unless `--express` is set per the warning protocol above.**
+
+- **fast** — minimal discovery; lighter thinking-lens invocations beyond the mandatory Phase 3 bias check; per-phase Plan Gates still apply; single end-of-flow refinement
+- **normal** (default) — discovery preamble below, refinement loop per phase, collaborative final review
 - **deep** — everything in normal plus business-panel-lens prompts at synthesis, more aggressive cross-pattern analysis (consider `deep-research` agent if comparing this playtest to genre/audience benchmarks)
 
 ### Discovery preamble (normal+)
@@ -306,11 +381,11 @@ Before producing findings, ask via `AskUserQuestion`:
 - *What did the team see during the sessions that nobody is talking about now? Often the strongest signals are the ones the team isn't comfortable surfacing.*
 - *Is this playtest's audience (internal / target / naive / mixed) the right audience to be drawing these conclusions from?*
 
-### Thinking lenses (normal+ — beyond mandatory Step 6.5)
+### Thinking lenses (normal+ — beyond mandatory Phase 3 bias check)
 
-- `council-feynman` on "what did the player mean?" — strip the team's interpretation and ask what the observation alone tells you
-- `council-kahneman` on the team's reading (Step 6.5 covers this — see existing `--express` discussion)
-- `council-meadows` on cross-cutting patterns — which systems are co-failing or co-delighting?
+- `council-feynman` on "what did the player mean?" — strip the team's interpretation and ask what the observation alone tells you (Phase 2 default lens)
+- `council-kahneman` on the team's reading (Phase 3 covers this — see existing `--express` discussion)
+- `council-meadows` on cross-cutting patterns — which systems are co-failing or co-delighting? (Phase 4 default lens)
 
 ### Business-panel lens (deep)
 

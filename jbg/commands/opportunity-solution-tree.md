@@ -1,5 +1,5 @@
 ---
-description: "Tree-mechanics primitive for the Opportunity Solution Tree (OST) — the persistent backbone artifact of Discovery in this toolkit. Provides CRUD operations on a strict-tree OST file: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Not an exploratory skill — for guided OST sessions with skill-routing per layer, use the `explore-ost` orchestrator command. Other skills and orchestrators call this skill directly for programmatic single-node operations. Outputs to `claudedocs/discovery/[slug]-ost-[scope].md` (one file per scope, one tree per outcome scope, maintained over months/years)."
+description: "Tree-mechanics primitive for the Opportunity Solution Tree (OST) — the persistent backbone artifact of Discovery in this toolkit. Provides CRUD operations on a strict-tree OST file: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Mutating ops (init/add/edit/remove) require `ExitPlanMode` approval before writing to the OST file. Not an exploratory skill — for guided OST sessions with skill-routing per layer, use the `explore-ost` orchestrator command. Other skills and orchestrators call this skill directly for programmatic single-node operations. Outputs to `claudedocs/discovery/[slug]-ost-[scope].md` (one file per scope, one tree per outcome scope, maintained over months/years)."
 ---
 
 ## Opportunity Solution Tree (OST) — Mechanics
@@ -41,11 +41,48 @@ A project can have multiple OSTs alive simultaneously — typically one product-
 
 ---
 
+## Plan Gate Protocol (MANDATORY for mutating ops)
+
+**This is the load-bearing contract of this command. Every mutating-op phase below begins with a Plan Gate. There are no exceptions.**
+
+The OST is a persistent backbone artifact maintained over months / years. Even single-node operations are decisions about the tree's structure — that's why mutating ops gate before writing. Read-only ops (`--op read`, `--op validate`) are exempt because they do not modify the file.
+
+Before any file-writing work in a mutating-op phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through file inspection or caller-supplied parameters (e.g., missing required fields, ambiguous parent target, unclear layer choice). Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (file existence / state, parent node identity, layer position, supplied fields)
+   - **Assumptions** — every load-bearing assumption you're about to act on (default status values, parent-layer inference, ID-allocation expectation)
+   - **Approach** — file path, exact mutation to perform, integrity re-validation step, history-line written
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not write to the OST file or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Programmatic / chained invocations.** When this skill is called by another skill or orchestrator (e.g., `signal-triage` chaining a batch of `--op add` calls, or `explore-ost` adding a node during a guided session), the Plan Gate is satisfied by the calling skill's already-approved plan IF that plan explicitly covers the OST mutation (operation, layer, parent, field values). If the calling skill's plan does not cover the mutation in advance, this skill must run its own Plan Gate before writing. Read-only ops (`--op read`, `--op validate`) never require a Plan Gate.
+
+**Per-op gate applicability:**
+
+| Op | Plan Gate required? |
+|---|---|
+| `init` | yes (creates new file — see Phase: Init) |
+| `add` | yes (writes a node — see Phase: Add) |
+| `edit` | yes (mutates fields — see Phase: Edit) |
+| `remove` | yes — and additionally the existing in-op confirmation step (see Phase: Remove) |
+| `read` | no |
+| `validate` | no |
+
+---
+
 ## Operations API
 
 Invocation: `$ARGUMENTS` includes `--op <operation>` plus operation-specific parameters. Default if `--op` is omitted: error with usage hint pointing to `explore-ost` for guided work.
 
-### `--op init`
+### `--op init` — Phase: Init (Plan Gate required)
 
 Create a new OST file for a given scope.
 
@@ -57,6 +94,11 @@ Create a new OST file for a given scope.
 - `--time-horizon <horizon>` — when this outcome should be measurable (e.g., "Q3 2026", "30 days post-launch")
 - `--source <source>` — where the outcome came from (e.g., "GCD Section 8", "product-strategy Phase 3", "post-launch metric drift", "stakeholder mandate")
 
+**Plan must cover (before writing):**
+- Resolved target file path and absence-check result
+- The root Outcome statement, metric, time horizon, and named source
+- Whether this OST is intended as a long-lived backbone (months / years) and any cross-scope coordination
+
 **Behavior:**
 1. Compute target file path from slug + scope.
 2. If file exists, abort with error: "OST already exists at [path]. Use `--op read` to inspect or `--op add` to extend."
@@ -64,7 +106,7 @@ Create a new OST file for a given scope.
 4. Write file with header + the single Outcome node + empty Opportunity / Solution / Hypothesis sections.
 5. Return: created file path + root node ID.
 
-### `--op read`
+### `--op read` — read-only (no Plan Gate)
 
 Read the current state of an OST and return its parsed structure.
 
@@ -81,7 +123,7 @@ Read the current state of an OST and return its parsed structure.
 2. Parse all nodes. Validate parent references resolve.
 3. Return structure (in conversation): tree summary + node-by-node listing matching any filter.
 
-### `--op add`
+### `--op add` — Phase: Add (Plan Gate required)
 
 Add a single new node to the tree.
 
@@ -92,6 +134,13 @@ Add a single new node to the tree.
 - `--parent <id>` — parent node ID. Required for `opportunity`, `solution`, `hypothesis`. For `outcome`: omit (a tree can have multiple Outcomes at the root if `explore-ost` is operating in multi-outcome mode).
 - Layer-specific fields (see Per-Layer Schemas below)
 
+**Plan must cover (before writing):**
+- Target layer and confirmed parent node ID + parent layer match
+- All required layer-specific field values (per Per-Layer Schemas)
+- For `opportunity`: customer-framing check — is the statement a customer need/pain/want, not a feature?
+- Allocated ID (or note that allocation happens at write time)
+- For programmatic invocations: confirmation that the calling skill's plan already covered this exact mutation
+
 **Behavior:**
 1. Load OST file. Error if absent.
 2. Validate `--parent` exists at the layer above the target. Error if mismatch (e.g., trying to add a Solution under an Outcome directly).
@@ -100,7 +149,7 @@ Add a single new node to the tree.
 5. Re-validate tree integrity.
 6. Return: created node ID + summary.
 
-### `--op edit`
+### `--op edit` — Phase: Edit (Plan Gate required)
 
 Edit fields on an existing node.
 
@@ -110,6 +159,12 @@ Edit fields on an existing node.
 - `--node <id>` — the ID of the node to edit
 - One or more layer-specific field flags to update
 
+**Plan must cover (before writing):**
+- Existing node state (loaded values for the fields being changed)
+- Each field being changed: old value → new value
+- Confirmation that no required field is being cleared (required fields can change, not be cleared)
+- Reason for the edit (for the Edit History entry)
+
 **Behavior:**
 1. Load OST file. Error if absent or node not found.
 2. Apply field updates. Required fields cannot be cleared (only changed).
@@ -117,7 +172,7 @@ Edit fields on an existing node.
 4. Re-validate tree integrity.
 5. Return: updated node summary.
 
-### `--op remove`
+### `--op remove` — Phase: Remove (Plan Gate required + in-op confirmation)
 
 Remove a node and cascade-delete its subtree (strict tree — all descendants are removed).
 
@@ -125,6 +180,12 @@ Remove a node and cascade-delete its subtree (strict tree — all descendants ar
 - `--slug <project-slug>`
 - `--scope <product | feature:[name] | flow:[name]>`
 - `--node <id>` — the ID of the node to remove
+
+**Plan must cover (before writing):**
+- Target node and the full computed subtree (every descendant ID about to be removed)
+- Reason for removal (for the Tree History line)
+- Whether any descendant has `experiment_ref` set or other external links that would be broken
+- Acknowledgement that the in-op confirmation step is still required after plan approval — Plan Gate approval does not bypass the destructive-action confirmation
 
 **Behavior:**
 1. Load OST file. Error if absent or node not found.
@@ -135,7 +196,7 @@ Remove a node and cascade-delete its subtree (strict tree — all descendants ar
 6. Append a single line to the file's `## Tree History` section: `[YYYY-MM-DD] | removed | [node-id] + [N] descendants | [optional reason from caller]`.
 7. Return: count of nodes removed + their IDs.
 
-### `--op validate`
+### `--op validate` — read-only (no Plan Gate)
 
 Run a tree integrity check without modifying the file.
 
@@ -265,7 +326,8 @@ Each OST file is markdown with YAML front-matter blocks per node. The format is 
 Do not:
 
 - Run a guided OST authoring session through this skill — that's `explore-ost`'s job. This skill is a primitive.
-- Skip the confirmation step on `--op remove` — cascade-delete is destructive
+- Skip the Plan Gate on any mutating op (`init` / `add` / `edit` / `remove`) when invoked directly. When chained from another skill, the calling skill's plan must explicitly cover the mutation.
+- Skip the confirmation step on `--op remove` — cascade-delete is destructive and the in-op confirmation is required in addition to the Plan Gate.
 - Add a node without validating its parent exists at the layer above
 - Edit a node's required fields to empty values — required fields can change but not be cleared
 - Manually edit OST files in ways that break ID uniqueness or the parent chain — use `--op edit` and `--op validate`

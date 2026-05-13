@@ -1,5 +1,5 @@
 ---
-description: "Plans a sprint in one of two modes — design (default) for design-tier work like GCD/system map/loop map refinements, change explorations, playtest analyses, and design-decision work in the team's decision log; implementation for cross-functional engineering execution with phased plans, per-task acceptance criteria, verification steps, gate conditions, and risk register. Caller selects mode at invocation. Design mode is capacity-aware and dependency-respecting; implementation mode adapts phase scale (Simple/Standard/Complex) to feature complexity. Use when planning the next two weeks of design work OR when translating a spec into an engineering execution plan. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Plans a sprint in one of two modes — design (default) for design-tier work like GCD/system map/loop map refinements, change explorations, playtest analyses, and design-decision work in the team's decision log; implementation for cross-functional engineering execution with phased plans, per-task acceptance criteria, verification steps, gate conditions, and risk register. Caller selects mode at invocation. Design mode is capacity-aware and dependency-respecting; implementation mode adapts phase scale (Simple/Standard/Complex) to feature complexity. Use when planning the next two weeks of design work OR when translating a spec into an engineering execution plan. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Plan a Sprint
@@ -51,6 +51,30 @@ The skill can be invoked through these lenses:
 
 Other agents provide capacity input (their own availability, task estimates) but do NOT author the sprint plan — they are inputs to producer's decisions, not co-authors. If a different agent needs a sprint-shaped artifact for their own domain (e.g., an art sprint), they invoke the skill with their lens and the skill structure adapts; the principle of single-author sprint plans still holds.
 
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+---
+
 ## Workflow
 
 ### Mode selection (do this first)
@@ -78,7 +102,14 @@ Sprint Plan Progress for [slug] sprint NN (design mode):
 
 ### Step 1 — Assess current state
 
-Build a snapshot:
+**Objective:** Build a snapshot of the project's current design surface that will feed candidate work-item generation.
+
+**Plan must cover:**
+- GCD pillars and brief coverage to be inventoried
+- Sources to read: in-flight reviews, balance findings, playtest analyses, pending decisions
+- Carryover items from prior sprint(s) being honestly weighed (not the items the team is avoiding)
+
+**Work (after approval):** Build a snapshot:
 
 - **Pillar brief coverage** — for each GCD pillar, is there a brief? What's its status?
 - **In-flight reviews** — open Critical / Major issues from the last `/jbg:spec-panel` review against the GCD ecosystem
@@ -88,9 +119,19 @@ Build a snapshot:
 
 This snapshot becomes the candidate pool for sprint scope.
 
+**Refinement (normal+):** "Which carryover item is the team avoiding? Avoidance is a signal — the work is harder than estimated, blocked, or politically loaded."
+
 ### Step 2 — Articulate the sprint goal
 
-Ask: "If this sprint is successful, what changes for the project?"
+**Objective:** Force a single, outcome-oriented sprint goal in one sentence.
+
+**Plan must cover:**
+- Whether the goal is project-driven or team-preference-driven (the highest-leverage work is often the uncomfortable one)
+- Candidate goal phrasings from the snapshot
+- Whether the team is over-broad and needs to be pushed to a single primary outcome
+- **Default lens:** `council-socrates` on the goal — "What's the unstated assumption inside this sprint goal? If it's true, what becomes possible? If false, what fails?"
+
+**Work (after approval):** Ask: "If this sprint is successful, what changes for the project?"
 
 A good sprint goal is one sentence and outcome-oriented. Examples:
 
@@ -100,9 +141,19 @@ A good sprint goal is one sentence and outcome-oriented. Examples:
 
 If the user can't articulate a goal in one sentence, the sprint is unfocused — push back gently and force a single primary outcome.
 
+**Refinement (normal+):** "Is this the sprint the team wants, or the sprint they actually have capacity for? Surface the gap."
+
 ### Step 3 — Identify candidate work items
 
-From the snapshot, generate candidate items in these categories:
+**Objective:** Generate a candidate pool of typed work items with effort estimates and dependencies.
+
+**Plan must cover:**
+- Categories to use (Author / Review / Decide / Validate / Communicate)
+- How effort will be estimated (designer-hours, not story points)
+- How dependencies will be captured
+- Whether engineering tasks are creeping into a design-mode plan (anti-pattern)
+
+**Work (after approval):** From the snapshot, generate candidate items in these categories:
 
 - **Author** — write a new brief, GCD section, system map, or live-ops strategy
 - **Review** — run `/jbg:spec-panel` against the GCD ecosystem, or `explore-design-idea` for a specific design idea
@@ -118,9 +169,18 @@ For each candidate, note:
 - **Estimated effort** — Small / Medium / Large (in designer-hours, not story points)
 - **Why it matters this sprint** — link to the goal or to a carryover finding
 
+**Refinement (normal+):** "Which candidate is too small? 'Small' items expand into 'Medium' — which one are we underestimating?"
+
 ### Step 4 — Prioritize
 
-Rank candidates by:
+**Objective:** Rank candidates by goal-criticality, dependency-unblocking, carryover urgency, risk-reduction, then value.
+
+**Plan must cover:**
+- The ranking criteria order (1–5)
+- Which items will be explicitly named for next-sprint or backlog rather than silently dropped
+- **Default lens:** `council-kahneman` — anchoring on familiar items, neglect of the highest-leverage uncomfortable item
+
+**Work (after approval):** Rank candidates by:
 
 1. **Goal-critical** — directly delivers the sprint goal
 2. **Dependency-unblocking** — must happen for other work to proceed
@@ -130,9 +190,18 @@ Rank candidates by:
 
 Rank high to low. Items below the capacity line become next-sprint candidates, not silently dropped.
 
+**Refinement (normal+):** "Of items below the cut line, which one would the team most regret deferring?"
+
 ### Step 5 — Allocate to capacity
 
-Convert estimated effort into hours. Sum against capacity. Aim for 70–80% of total capacity allocated to plan; reserve 20–30% for review cycles, ad-hoc requests, and the inevitable expansion of "Small" items into "Medium" ones.
+**Objective:** Convert effort into hours, sum against capacity, and surface explicit cuts when allocation exceeds available time.
+
+**Plan must cover:**
+- Total capacity (contributors × hours/week) and target allocation (70–80%, with 20–30% reserve)
+- How over-capacity scenarios will be handled (explicit drops or goal renegotiation — never silent shrinkage)
+- **Default lens:** `council-kahneman` on capacity — planning fallacy, optimism bias, sunk-cost on pre-existing commitments
+
+**Work (after approval):** Convert estimated effort into hours. Sum against capacity. Aim for 70–80% of total capacity allocated to plan; reserve 20–30% for review cycles, ad-hoc requests, and the inevitable expansion of "Small" items into "Medium" ones.
 
 If allocation exceeds capacity, do not silently shrink estimates. Either:
 
@@ -141,14 +210,25 @@ If allocation exceeds capacity, do not silently shrink estimates. Either:
 
 Document any item dropped with one line on why and where it goes (next sprint, backlog, abandoned).
 
+**Refinement (normal+):** "Of items above the cut line, which one is the team most likely to descope mid-sprint?"
+
 ### Step 6 — Surface risks and dependencies
 
-For every Large item or High-risk pillar in scope, write a one-line risk note:
+**Objective:** Name risks on Large items and High-risk pillars, plus cross-team dependencies.
+
+**Plan must cover:**
+- Which Large or High-risk items in scope warrant a risk note
+- Cross-team dependencies (engineering, narrative, art, external)
+- Which risks the team is most uncomfortable acknowledging (discomfort is the signal)
+
+**Work (after approval):** For every Large item or High-risk pillar in scope, write a one-line risk note:
 
 - "If the playtest is delayed, the next sprint can't start the change analysis until the data lands."
 - "The economy brief depends on a Monetization decision that hasn't been made — flag for stakeholder discussion."
 
 For cross-team dependencies (engineering, narrative, art), name them — even though they're outside this skill's scope to schedule.
+
+**Refinement (normal+):** "Which named risk is the team most likely to dismiss? That's the one most likely to ship."
 
 ---
 
@@ -170,7 +250,17 @@ Sprint Plan Progress for [slug] sprint NN (implementation mode):
 
 ### Phase 1 — Understand
 
-Before generating the plan, confirm with the user:
+**Objective:** Confirm goal, team composition, timeline, and external dependencies before generating any plan.
+
+**Plan must cover:**
+- Source artifact (spec / PRD / brief) and what it commits to
+- Team composition (engineers, designers, QA, PM) and per-role hours
+- Deadline or duration
+- External team / third-party / prior-work dependencies
+- Which answers the user can't fully provide (these get flagged as assumptions in the output)
+- **Default lens:** `council-socrates` on dependencies — "'We just need X to land' usually has 2 unstated assumptions about timing or quality."
+
+**Work (after approval):** Confirm with the user:
 
 1. **Primary goal** — what success looks like at the end of execution
 2. **Team size and timeline** — engineers, designers, QA, PM; deadline or duration
@@ -178,9 +268,18 @@ Before generating the plan, confirm with the user:
 
 If the user can't fully answer, estimate and **flag the assumption explicitly** in the output (don't bury it).
 
+**Refinement (normal+):** "Which acceptance criterion in the source spec is hardest to make testable? That's where the spec is hiding ambiguity."
+
 ### Phase 2 — Choose phase scale
 
-Match scale to feature complexity:
+**Objective:** Match phase scale (Simple / Standard / Complex) to feature complexity honestly.
+
+**Plan must cover:**
+- Feature complexity assessment (team count, timeline, integration surface)
+- The scale candidate (2 / 3 / 4 phases) and the reasoning
+- The team's history of hitting estimates on similar work (the prior — planning fallacy is universal)
+
+**Work (after approval):** Match scale to feature complexity:
 
 - **Simple feature** (one team, <2 weeks): use **2 phases** — Foundation + Verification
 - **Standard feature** (2–4 weeks): use **3 phases** — Foundation + Core Behavior + Integration/Verification
@@ -188,9 +287,19 @@ Match scale to feature complexity:
 
 State which scale you're using and why before generating the plan. Confirm with the user before continuing.
 
+**Refinement (normal+):** "Is this scale honest, or is it the smaller scale the team wishes were true? What gets cut if we drop a phase?"
+
 ### Phase 3 — Per-task structure
 
-For every task in every phase, produce:
+**Objective:** For every task in every phase, produce testable acceptance criteria, verification, dependencies, and effort.
+
+**Plan must cover:**
+- The per-task fields (What / Who / Acceptance / Verification / Dependencies / Effort)
+- Task ordering rules (dependency-first, then risk-reduction within tier)
+- Testability standard — "looks good" is never acceptable
+- Which task has the most unstated dependencies (cross-team or third-party — where sprints go to die)
+
+**Work (after approval):** For every task in every phase, produce:
 
 ```
 **Task [N]: [Task Name]**
@@ -208,7 +317,20 @@ Acceptance criteria must be testable. "Looks good" is not an acceptance criterio
 
 Order tasks within each phase by dependency, then by risk-reduction (highest-risk-first within a tier).
 
+**Refinement (normal+):** "Which acceptance criterion would the team be most tempted to soften when it's hard to test?"
+
 ### Phase 4 — Phase gates, risks, open decisions
+
+**Objective:** Define phase-gate exit conditions, name the top 3 risks with mitigations, and surface open decisions with owners.
+
+**Plan must cover:**
+- Specific exit conditions per phase (not vague "phase complete")
+- Three candidate risks and how each maps to a mitigation
+- Open decisions, owners, and decision deadlines
+- Which of the three risks the team is most uncomfortable acknowledging
+- **Default lens:** `council-kahneman` on the risk register — discomfort is the signal that a risk is being soft-pedaled
+
+**Work (after approval):**
 
 **Phase gates** — what must be true before moving from one phase to the next:
 
@@ -225,6 +347,8 @@ Order tasks within each phase by dependency, then by risk-reduction (highest-ris
 **Open decisions** — choices that must be made before or during execution, with owner:
 
 - [decision] — *Owner: [role]*
+
+**Refinement (normal+):** "Of the 3 listed risks, which is the team's biggest blind spot — the one most likely to ship?"
 
 ---
 
@@ -396,6 +520,8 @@ After the artifact template, append the **Quality Rating block** from `STANDARD-
 This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them. Sprint planning fails most often through capacity-optimism and "stretch goal" creep; `--depth` controls how aggressively the agent resists those.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
 - **fast** — minimal discovery; one `AskUserQuestion` per mode if context is unclear; lighter risk-register stress; produce plan, single review at end
 - **normal** (default) — discovery preamble below (mode-specific), refinement loop on capacity allocation and risk register, collaborative final review

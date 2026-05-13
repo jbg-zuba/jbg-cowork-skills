@@ -1,5 +1,5 @@
 ---
-description: "Create a structured customer interview script with JTBD probing questions, warm-up, core exploration, and wrap-up sections. Follows The Mom Test principles — no leading questions, no pitching, focus on past behavior. Use when preparing for user interviews, creating interview guides, or planning discovery research. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analysis/[slug]-interview-script-[YYYY-MM-DD].md`."
+description: "Create a structured customer interview script with JTBD probing questions, warm-up, core exploration, and wrap-up sections. Follows The Mom Test principles — no leading questions, no pitching, focus on past behavior. Use when preparing for user interviews, creating interview guides, or planning discovery research. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analysis/[slug]-interview-script-[YYYY-MM-DD].md`."
 ---
 
 ## Customer Interview Script
@@ -16,7 +16,45 @@ You are preparing a customer interview script for research on **$ARGUMENTS**.
 
 If the user provides files (personas, hypothesis lists, product briefs, or previous interview notes), read them first.
 
-### Instructions
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+---
+
+### Phase 1: Script Authoring
+
+**Objective:** Produce a Mom-Test-compliant interview script for $ARGUMENTS, structured across Opening / Warm-up / Core Exploration / Probing / Wrap-up with note-taking template.
+
+**Plan must cover:**
+- Research objectives — what specific questions the team needs answered
+- Decisions this research will inform
+- Assumptions / hypotheses being tested (and whose hypothesis they are)
+- Persona / segment being interviewed and their context
+- Interview length window and any time constraints on the script
+- Past behavior the script most needs to surface (specific JTBD axis)
+- Riskiest part of the product hypothesis (where deepest probes aim)
+- **Default lens:** `council-kahneman` on each question — "Could this be answered with a compliment, a hypothetical, or a future-tense answer? If yes, rewrite past-tense and specific."
+
+**Work (after approval):**
 
 1. **Clarify research objectives**:
    - What specific questions does the team need answered?
@@ -96,6 +134,8 @@ If the user provides files (personas, hypothesis lists, product briefs, or previ
 
 Save as markdown. Include both the script and the note-taking template.
 
+**Refinement (normal+):** "Read every question and ask — could this be answered with a compliment, a hypothetical, or a future-tense answer? If yes, rewrite it past-tense and specific." Apply the Mom Test rules ruthlessly. Before locking, summarize the script structure + the riskiest question (most likely to lead the user) + the highest-leverage probe, and confirm: "Ready to lock, or revise?"
+
 ---
 
 ## Exploratory mode (`--depth`)
@@ -104,13 +144,15 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if research objective is unclear; produce script with light Mom-Test review, single review at end
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — lighter discovery; default lens may be skipped if no caller concern triggers it; produce script with light Mom-Test review, single review at end
 - **normal** (default) — discovery preamble below, line-by-line Mom-Test compliance check before locking, collaborative final review
 - **deep** — everything in normal plus aggressive bias-hunting in question phrasing, business-panel lens (Christensen JTBD), and explicit "what won't this script teach us" stress-test
 
 ### Discovery preamble (normal+)
 
-Before drafting the script, ask via `AskUserQuestion`:
+Before entering Phase 1's Plan Gate, ask via `AskUserQuestion`. These answers feed directly into Phase 1's plan:
 
 - *What decision will this research inform? Without a decision attached, scripts drift toward "interesting but unactionable."*
 - *Whose hypothesis are we trying to confirm? Awareness of confirmation pressure makes Mom-Test discipline easier.*

@@ -1,5 +1,5 @@
 ---
-description: "Analyze competitors with strengths, weaknesses, and differentiation opportunities. Identifies direct competitors and maps the competitive landscape. Use when doing competitive research, preparing a competitive brief, or finding differentiation opportunities. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Analyze competitors with strengths, weaknesses, and differentiation opportunities. Identifies direct competitors and maps the competitive landscape. Use when doing competitive research, preparing a competitive brief, or finding differentiation opportunities. Every phase requires `ExitPlanMode` approval before work begins. Depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Competitor Analysis
@@ -16,14 +16,105 @@ Your task is to analyze the competitive landscape for **$ARGUMENTS** in the **[m
 
 Conduct web research to identify direct competitors. If the user provides market research, competitor data, pricing sheets, feature comparisons, or customer feedback about competitors, read and analyze them directly. Synthesize data into a comprehensive competitive view.
 
-### Analysis Steps (Think Step by Step)
+---
 
-1. **Market Scoping**: Define the market, industry, and addressable customer base for $ARGUMENTS
-2. **Competitor Identification**: Use web search to identify 5 primary direct competitors
-3. **Competitive Intelligence**: Research each competitor's positioning, features, pricing, go-to-market strategy
-4. **Strengths & Weaknesses**: Assess competitor capabilities, limitations, and market positioning
-5. **Differentiation Mapping**: Identify gaps, overlaps, and opportunities for $ARGUMENTS to differentiate
-6. **Strategic Synthesis**: Develop insights about competitive dynamics and future threats
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
+### Phase 1: Market Scoping
+
+**Objective:** Define the market, segments, addressable customer base, and competitive boundaries for $ARGUMENTS.
+
+**Plan must cover:**
+- How the caller defines the market (narrow product category vs. broader need-state)
+- Which customer segments are in-scope vs. adjacent
+- Geographic, platform, or price-tier boundaries
+- What "winning" looks like (share / margins / engagement / cultural relevance)
+- Existing market definitions in caller materials (GCD, PRD, strategy docs)
+- **Default lens:** `council-feynman` — "If you removed the company name, would this scoping describe a different company equally well? What's specific here?"
+
+**Work (after approval):** Define market size and growth trends, primary segments, key success factors, competitive intensity. Cite sources, label confidence H/M/L on numerical claims.
+
+**Refinement (normal+):** "What feels wrong, overconfident, or under-explored about this market scoping?"
+
+---
+
+### Phase 2: Competitor Identification & Intelligence
+
+**Objective:** Identify the 5 primary direct competitors and research each one's positioning, features, pricing, and go-to-market strategy.
+
+**Plan must cover:**
+- Whether the caller has a shortlist or strong priors on who belongs in the set
+- Exclusion logic — who's *not* in the set and why (often more revealing than inclusion)
+- Which competitor dimensions matter most (features / pricing / audience / distribution / brand)
+- Proprietary data sources beyond web research (internal research, sales intel, conference notes)
+- Required data recency (last 6 months? last year? specific recent moves to weight?)
+- Whether adjacent/indirect competitors warrant full profiles or just mentions
+- **Default lens:** `council-kahneman` — "Which of these were picked because they're genuinely most important, vs. most familiar?"
+
+**Work (after approval):** Execute the research plan. For each competitor: build the profile, document strengths, weaknesses, business model, and competitive threats per the Output Structure below. Validate claims across multiple sources. Flag thin or contradictory data.
+
+**Refinement (normal+):** "Looking at these 5 profiles, is the right competitive set on the table? Anyone missing who should displace one of these?"
+
+---
+
+### Phase 3: Strengths, Weaknesses & Differentiation
+
+**Objective:** Synthesize across the competitive set to assess capabilities, map gaps, and identify differentiation opportunities for $ARGUMENTS.
+
+**Plan must cover:**
+- Which differentiation dimensions are load-bearing vs. nice-to-have
+- Existing internal differentiation hypotheses to pressure-test (or whether exploratory)
+- Caller's defensibility frame — temporary advantage / structural moat / speed-to-market
+- Differentiation paths already ruled out (and why)
+- Caller's honest read of their own product's weaknesses relative to the set
+- **Default lens:** `council-feynman` on differentiation claims — strip "we're better at X" down to *measurably* better at what, for whom, by how much. Any claim that can't survive this test gets flagged.
+
+**Work (after approval):** Map unmet customer needs, feature/pricing/UX gaps, underserved segments, unsolved jobs-to-be-done, untried channels, missing partnerships. Distinguish *exists today* from *could be built*.
+
+**Refinement (normal+):** "Which differentiation opportunities feel like real strategic leverage, and which feel like wishful thinking?"
+
+---
+
+### Phase 4: Strategic Synthesis & Positioning Recommendation
+
+**Objective:** Pull the full analysis into a competitive positioning recommendation with prioritized threats and a 12-18 month outlook.
+
+**Plan must cover:**
+- Strategic frame (defending position / entering new space / repositioning / launching)
+- Whether to optimize for a specific segment or stay broad
+- Positioning constraints (brand commitments, audience expectations, platform limits, resources)
+- Internal stakeholders with strong priors the analysis must address
+- Time horizon (next quarter / next year / 3-year trajectory)
+- **Default lens:** `council-kahneman` — "Are you recommending this positioning because the evidence supports it, or because it's the positioning the team already wanted?"
+- **Deep-only business-panel lens:** Porter (5 forces / value chain) — "Where in the value chain does each competitor capture value? Where does it leak? What's our position in their value chain — supplier, substitute, complement, irrelevant?"
+
+**Work (after approval):** Produce the positioning recommendation: where to compete, what to emphasize, segments to target or avoid, threats to monitor, 12-18 month risks and opportunities. Summarize load-bearing claims with confidence labels.
+
+**Final review (normal+):** Pause: "What feels wrong, overconfident, or under-explored?" Then summarize load-bearing claims and confirm: "Ready to lock, or revise?"
+
+---
 
 ### Output Structure
 
@@ -103,36 +194,28 @@ For each of the 5 competitors:
 
 ---
 
-## Exploratory mode (`--depth`)
+## Depth modes (`--depth`)
 
 This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PATTERN.md) — the agent works *with* the caller, not just *for* them.
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` only if a critical input is missing; lighter thinking-lens invocations; produce draft, single review at end
-- **normal** (default) — discovery preamble below, explicit research where claims need grounding, thinking-lens invocations at decision points, refinement loop ("what feels wrong, overconfident, or under-explored?") before locking, collaborative final review ("ready to lock, or revise?")
-- **deep** — everything in normal plus business-panel-lens prompts at synthesis (single-thinker per major decision), more aggressive research (consider `deep-research` agent for complex domains)
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
-### Discovery preamble (normal+)
+- **fast** — lighter research effort, single end-of-flow refinement (not per-phase), default lens may be skipped if no caller concern triggers it; produces draft with single final review
+- **normal** (default) — full research, intake preamble below, default lens applied at every phase, per-phase refinement loop ("what feels wrong, overconfident, or under-explored?"), collaborative final review ("ready to lock, or revise?")
+- **deep** — everything in normal plus: business-panel lenses at synthesis phases (single-thinker per major decision), more aggressive cross-source validation, propose `deep-research` agent at any Plan Gate where domain complexity warrants
 
-Before producing the competitor analysis, ask via `AskUserQuestion`:
+### Discovery preamble — Intake (normal+)
+
+Before entering Phase 1's Plan Gate, ask via `AskUserQuestion`. These answers feed directly into Phase 1's plan:
 
 - *Which competitor most worries you, and which one are you under-weighting? Be honest — the asymmetry is informative.*
 - *What does each top competitor do **better** than you? (Be honest. The teams that fail competitive analysis are the ones that can't answer this.)*
 - *What's the competitive move you're hoping nobody makes? That's often the most strategically important threat.*
+- *What existing materials do you have? (Internal research, GCD, PRD, strategy docs, sales intel, playtest feedback mentioning competitors, prior competitive analyses.) I'll read anything you point me to before starting Phase 1.*
 
-### Thinking lenses (normal+)
-
-- `council-kahneman` — teams habitually under-weight scary competitors and over-weight ones that look most like themselves
-- `council-feynman` on differentiation claims — strip "we're better at X" down to *measurably* better at what, for whom, by how much
-
-### Business-panel lens (deep)
-
-- *Porter (5 forces / value chain):* "Where in the value chain does each competitor capture value? Where does it leak? What's our position in their value chain — supplier, substitute, complement, irrelevant?"
-
-### Refinement & final review
-
-After producing the draft, pause: "What feels wrong, overconfident, or under-explored?" Before writing/locking the final output, summarize load-bearing claims and confirm: "Ready to lock, or revise?"
+Do not begin Phase 1's Plan Gate until intake is complete.
 
 When logging usage, suffix the log line with `depth=[fast|normal|deep]`.
 
@@ -182,7 +265,8 @@ Default roster: ~3 agent dispatches. Default + all context-derived adds: ~7. Bel
 
 1. **Roster confirmation gate** — fires after the existing Discovery preamble and before any agent dispatch. Mandatory `AskUserQuestion` proposing Default roster + any context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires after agents return contributions, before the Strategic Synthesis step. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule). Caller decides whether to answer / reduce scope / swap agents / abort.
-3. **Output requirements** — the final report includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the final report includes:
    - `## Contributing Agents` — which agents contributed, what each emphasized, who was proposed but skipped (and why)
    - `## Points of Disagreement` (when productive disagreement surfaced) — captured with attribution; surfaced mid-flow to the caller only when disagreement actively blocked synthesis
 

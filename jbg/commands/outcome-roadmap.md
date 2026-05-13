@@ -1,5 +1,5 @@
 ---
-description: "Transform an output-focused roadmap into an outcome-focused one that communicates strategic intent. Rewrites initiatives as outcome statements reflecting user and business impacts. Use when shifting to outcome roadmaps, making a roadmap more strategic, or rewriting feature lists as outcomes. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Transform an output-focused roadmap into an outcome-focused one that communicates strategic intent. Rewrites initiatives as outcome statements reflecting user and business impacts. Use when shifting to outcome roadmaps, making a roadmap more strategic, or rewriting feature lists as outcomes. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Transform Roadmap to Outcome-Focused Format
@@ -12,7 +12,44 @@ You are an experienced product manager helping $ARGUMENTS shift from output-focu
 
 Output-focused roadmaps create false precision and misalign teams around features rather than results. Outcome-focused roadmaps clarify the customer problems being solved and the business value expected, enabling flexible execution and strategic thinking.
 
-## Instructions
+---
+
+## Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+---
+
+## Phase 1: Roadmap Transformation
+
+**Objective:** Translate each output-focused initiative on the input roadmap into an outcome statement that names the customer segment, desired customer outcome, and business impact.
+
+**Plan must cover:**
+- Whether a current roadmap was provided (and which initiatives are in-scope to transform)
+- Strategy / OKR / company-objective context the outcomes must align with
+- Audience for the rewrite — stakeholder communication (must look strategic) vs. team's own clarity (must drive decisions)
+- Which outcome layer each row targets — customer / business / product (don't mix within a row)
+- Initiatives the team is most attached to but least able to articulate an outcome for (load-bearing translations)
+- Initiatives that may not survive the "so what?" test and may need to be surfaced for removal
+- **Default lens:** `council-feynman` on each outcome — strip "improve user experience" down to *what specifically* changes for the user and how the business measures it
+
+**Work (after approval):**
 
 1. **Gather Information**: If the user provides a current roadmap, read it carefully. If they mention strategy documents or company objectives, use web search to understand how the roadmap should align with broader goals.
 
@@ -51,6 +88,8 @@ Output-focused roadmaps create false precision and misalign teams around feature
 
 7. **Save the Output**: If substantial, save as a markdown document: `Outcome-Roadmap-[year].md`
 
+**Refinement (normal+):** "Of these outcomes, which one is most likely to be checked off as 'done' without measurable impact? Which one is testable but unlikely to be tested? Sharpen those." Re-read each outcome and apply the "so what?" test one more time. Then confirm: "Ready to lock, or revise?"
+
 ## Notes
 
 - An outcome should be testable and measurable
@@ -66,13 +105,15 @@ This skill follows the [JBG Cowork Skill Design Pattern](../../COMMAND_DESIGN_PA
 
 Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
-- **fast** — minimal discovery; one `AskUserQuestion` if strategic context is unclear; lighter "so what?" probing; produce rewrite, single review at end
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — lighter "so what?" probing; default lens may be skipped if no caller concern triggers it; produce rewrite, single review at end
 - **normal** (default) — discovery preamble below, refinement loop on each outcome statement, collaborative final review
 - **deep** — everything in normal plus business-panel-lens prompts (Christensen JTBD, Drucker), aggressive testability check on each outcome
 
 ### Discovery preamble (normal+)
 
-Before transforming initiatives, ask via `AskUserQuestion`:
+Before entering Phase 1's Plan Gate, ask via `AskUserQuestion`. These answers feed directly into Phase 1's plan:
 
 - *Which feature on the roadmap is the team most attached to but least able to articulate the outcome for? That's the load-bearing translation.*
 - *Is this rewrite for stakeholder communication (must look strategic) or for the team's own clarity (must drive decisions)? They produce different outcome statements.*

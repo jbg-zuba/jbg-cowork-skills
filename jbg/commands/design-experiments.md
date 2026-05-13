@@ -1,5 +1,5 @@
 ---
-description: "Design validation experiments with rigor determined per item — items with no real users yet get Lean Startup XYZ-hypothesis pretotypes (landing pages, explainer videos, pre-orders, Wizard of Oz, Concierge MVPs); items with real users available get rigorous A/B test design (sample-size validation, SRM checks, guardrail metrics, risk mitigation). A single run can mix rigor levels — useful mid-production when validating both shipped-feature changes (production rigor) and pre-launch concept extensions (pretotype rigor) in the same session. Produces an executable experiment spec per assumption/opportunity input: hypothesis, method, primary metric, success threshold, kill criterion, sample-size or skin-in-the-game requirement, and confidence note flagging where the design is fragile. Replaces the prior `brainstorm-experiments-new` and `brainstorm-experiments-existing` skills. Use after `assumption-mapping` (pre-launch / mid-production assumptions) or after `opportunity-solution-tree` Phase 4 (post-launch hypothesis seeds) to harden experiment ideas into executable specs. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-experiments-[YYYY-MM-DD].md`."
+description: "Design validation experiments with rigor determined per item — items with no real users yet get Lean Startup XYZ-hypothesis pretotypes (landing pages, explainer videos, pre-orders, Wizard of Oz, Concierge MVPs); items with real users available get rigorous A/B test design (sample-size validation, SRM checks, guardrail metrics, risk mitigation). A single run can mix rigor levels — useful mid-production when validating both shipped-feature changes (production rigor) and pre-launch concept extensions (pretotype rigor) in the same session. Every phase requires `ExitPlanMode` approval before work begins. Produces an executable experiment spec per assumption/opportunity input: hypothesis, method, primary metric, success threshold, kill criterion, sample-size or skin-in-the-game requirement, and confidence note flagging where the design is fragile. Replaces the prior `brainstorm-experiments-new` and `brainstorm-experiments-existing` skills. Use after `assumption-mapping` (pre-launch / mid-production assumptions) or after `opportunity-solution-tree` Phase 4 (post-launch hypothesis seeds) to harden experiment ideas into executable specs. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-experiments-[YYYY-MM-DD].md`."
 ---
 
 # Design Experiments
@@ -93,15 +93,54 @@ Default roster: 2 dispatches. Default + all context-derived: 6. Well below the >
 
 ### Workflow gates added by this protocol
 
-1. **Roster confirmation gate** — fires after Step 1 (per-item rigor sort) and before Step 2 (per-item design). Mandatory `AskUserQuestion` proposing Default roster (`head-of-product` for any pretotype items present + `analytics-engineer` for any production items present) + context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
+1. **Roster confirmation gate** — fires after Phase 1 (Rigor Sort) and before Phase 2 (Per-Item Design). Mandatory `AskUserQuestion` proposing Default roster (`head-of-product` for any pretotype items present + `analytics-engineer` for any production items present) + context-derived adds, dispatch shape, and the skip-orchestration option (always offered).
 2. **Open Question batching gate** — fires between agent return and final synthesis. Mandatory `AskUserQuestion` if any agent surfaced Open Questions per the [Agent-Return Contract](../../COMMAND_DESIGN_PATTERN.md#agent-return-contract-the-no-assumptions-rule).
-3. **Output requirements** — the experiment spec output includes:
+3. **Plan Gate inheritance** — every dispatched agent operates under the Plan Gate Protocol defined above. The orchestrating skill either wraps the dispatch inside an already-approved plan (covering dispatch shape and what each agent will produce), or each dispatched agent runs its own Plan Gate before producing artifact-level work.
+4. **Output requirements** — the experiment spec output includes:
    - `## Contributing Agents` — which agents contributed per rigor level, per item
    - `## Points of Disagreement` (when surfaced) — common location: `head-of-product` argues for pretotype rigor on an item; `analytics-engineer` argues for production rigor based on user availability. Surface the disagreement so the caller chooses.
 
+---
+
+### Plan Gate Protocol (MANDATORY, every phase, every depth)
+
+**This is the load-bearing contract of this command. Every phase below begins with a Plan Gate. There are no exceptions.**
+
+Before any research, analysis, drafting, or artifact work in a phase, you MUST execute these three steps in order:
+
+**1. Ask unknowns first.** Use `AskUserQuestion` to resolve any load-bearing input you cannot determine through research. Cluster questions by concern. Skip this step only if there are genuinely no unknowns — never skip to be polite or to move faster.
+
+**2. Call `ExitPlanMode`.** Submit a structured plan. It MUST include all of:
+   - **Knowns** — what's established so far (named sources, quoted claims, H/M/L confidence)
+   - **Assumptions** — every load-bearing assumption you're about to act on
+   - **Approach** — sources you'll search, validation method, order of work, how you'll handle conflicting data
+   - **Lens** — which thinking lens applies at this phase and the skeptical question it forces
+   - **Open questions** — anything still uncertain the user should weigh in on at approval time
+   - Plus any **Plan must cover** items specified in the phase block below
+
+**3. Halt until approved.** Approval means the user accepts the plan via the `ExitPlanMode` action. **Affirmative chat replies do NOT substitute for accepting the plan.** Between submitting the plan and receiving approval, do not call any tool other than `AskUserQuestion` (for clarification) or a revised `ExitPlanMode`. Do not call research tools, web search, file reads beyond what the plan already covers, agent dispatches, or any artifact-producing tool.
+
+If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
+
+**Pattern B subagents inherit this contract.** Any agent dispatched as part of this command's roster operates under the same Plan Gate — they must call `ExitPlanMode` for their phase of work, or the dispatching agent must wrap their work inside an already-approved plan that explicitly covers what each agent will produce.
+
+---
+
 ## Workflow
 
-### Step 1 — Confirm inputs and per-item rigor
+### Phase 1: Rigor Sort
+
+**Objective:** Confirm the input batch and assign rigor (pretotype vs production) per item based on whether real users exist for testing *that specific item*.
+
+**Plan must cover:**
+- The full item list to validate (assumptions or opportunities from `assumption-mapping` / OST Phase 4)
+- For each item: real-user availability hypothesis (drives rigor choice)
+- Whether the batch will be mixed rigor (some items pretotype, some production) — to be flagged to the user explicitly
+- Any user-supplied inline rigor calls to confirm rather than re-derive
+- Production constraints to surface for items going production-rigor: user-base size, traffic available, test duration ceiling, risk tolerance
+- **Default lens:** none mandated here — Phase 1 is classification, not design
+
+**Work (after approval):**
 
 For each item to validate, confirm whether real users are available **for that specific item**:
 
@@ -111,7 +150,32 @@ If the input batch will mix rigor levels (some items production, some pretotype)
 
 If the user has already provided rigor inline (per item or for the whole batch), confirm and proceed.
 
-### Step 2 — Per-item experiment design
+**Refinement (normal+):** "Is there an item we classified as pretotype that *almost* has real users — i.e., should be promoted to production rigor with a smaller cohort? Or vice versa, a production item we should de-risk via pretotype first?"
+
+---
+
+### Phase 2: Per-Item Experiment Design
+
+**Objective:** Produce an executable experiment spec for each item at the rigor assigned in Phase 1.
+
+**Plan must cover:**
+- Per-item rigor confirmed from Phase 1 (pretotype / production split)
+- Pretotype methods being considered per pretotype item (landing page / explainer video / email / pre-order / Wizard of Oz / Concierge)
+- Production methods being considered per production item (A/B / fake door / feature stub / technical spike)
+- Sample-size assumptions to be stated per production item (baseline conversion rate, MDE, power target ≥80%)
+- Kill-criterion drafting protocol (force a specific killable threshold per item — confirmation theater is the default failure mode)
+- Guardrail metrics per production item (at least 1 of: revenue / retention / error rate / latency)
+- Whether Pattern B agents dispatch in parallel: `head-of-product` on pretotype items, `analytics-engineer` on production items
+- **Default lens:** `council-socrates` on each hypothesis — XYZ has 2–3 buried assumptions per "X%" / "Y" / "Z"; `council-kahneman` on success thresholds — anchoring on round numbers, motivated reasoning when the team wants the bet to ship
+
+**Discovery preamble (normal+):** Before submitting the Plan Gate, ask via `AskUserQuestion`:
+
+- *Of these items to validate, which one would you most want to skip designing an experiment for? Reluctance is the signal — that's the most informative test.*
+- *What result would make you kill the bet? If "no result would," the experiment is theater.*
+- *(Pretotype):* Are you measuring behavior (skin-in-the-game) or opinions (clicks, signups, surveys)? Soft signals lie more often than they tell the truth.
+- *(Production):* Is the team emotionally invested in shipping the variant? Confirmation pressure distorts threshold-setting and metric choice.
+
+**Work (after approval):**
 
 For each item to validate, produce an experiment spec. Use the appropriate template below.
 
@@ -145,28 +209,12 @@ For each item:
 9. **Risk mitigation** — production exposure cap, rollback plan if the variant is harmful
 10. **Confidence note** — Low / Medium / High, with one line on where the design is fragile
 
-### Discovery preamble (normal+)
-
-Before designing experiments, ask via `AskUserQuestion`:
-
-- *Of these items to validate, which one would you most want to skip designing an experiment for? Reluctance is the signal — that's the most informative test.*
-- *What result would make you kill the bet? If "no result would," the experiment is theater.*
-- *(Pretotype):* Are you measuring behavior (skin-in-the-game) or opinions (clicks, signups, surveys)? Soft signals lie more often than they tell the truth.
-- *(Production):* Is the team emotionally invested in shipping the variant? Confirmation pressure distorts threshold-setting and metric choice.
-
-### Thinking lenses (normal+)
-
-- `council-socrates` on each hypothesis — XYZ has 2–3 buried assumptions per "X%" / "Y" / "Z"; surface them.
-- `council-kahneman` on success thresholds — anchoring on round numbers, motivated reasoning when the team wants the bet to ship.
-
 ### Business-panel lens (deep)
 
 - *Ries (validated learning):* "What's the leap-of-faith assumption this test addresses? If you can succeed without that being true, you're testing the wrong thing."
 - *Christensen (JTBD)* (pretotype only): "Y is hiring this product to do *what job*? If you can't articulate the job, the experiment will measure the wrong outcome."
 
-### Refinement & final review
-
-After producing experiment specs, pause:
+**Refinement & final review:** After producing experiment specs, pause:
 
 - "Which experiment is most likely to give an ambiguous result? Sharpen its kill criterion."
 - "Which experiment most resembles confirmation theater? Re-examine its threshold."
@@ -175,6 +223,16 @@ After producing experiment specs, pause:
 Before writing/locking the final output, summarize the top 1–3 highest-leverage experiments + which kill criterion is weakest, and confirm: "Ready to lock, or revise?"
 
 When logging usage, suffix the log line with `depth=[fast|normal|deep] count=[N] rigor-mix=[Np/Mr]` (where N is pretotype count and M is production count; for pure-rigor runs, one will be 0).
+
+## Depth modes (`--depth`)
+
+Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
+
+**Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
+
+- **fast** — `--depth fast` suppresses Pattern B (skip-orchestration default — `head-of-product` solo for lightweight pretotype work); lighter thinking-lens invocations; per-phase Plan Gates still apply; single end-of-flow refinement
+- **normal** (default) — discovery preamble, Pattern B agent consult, thinking lenses at design, per-phase refinement loop
+- **deep** — everything in normal plus business-panel-lens prompts at synthesis (Ries on validated learning, Christensen on JTBD for pretotype items)
 
 ## Output file format
 
