@@ -9,8 +9,7 @@ It does **not** apply to:
 - Thinking-lens skills (these *are* the lenses): `apply-first-principles`, `destroy-assumptions`, `detect-cognitive-bias`, `map-system-effects`, `brainstorm-options`, `review-systematically`
 - Convene skills (these *are* multi-perspective deliberation): multi-expert panel reviews (`/jbg:business-panel`, `/jbg:spec-panel`, `/jbg:council` — external plugins)
 - Reference skills: `prioritization-frameworks`
-- Pure execution / lookup: `sql-queries`
-- Anchor-artifact orchestrators (the depth happens in the invoked skills) — these live in `commands/` as slash commands, not in `skills/`: `build-product-strategy`, `explore-gcd`, `explore-ost`. Historical orchestrators (`integrate-design-change`, `process-playtest-findings`, `prepare-for-launch`, `run-market-intelligence-sweep`, `run-mobile-game-runbook`, `run-liveops-game-runbook`, `run-standalone-game-runbook`, `run-pre-build-validation`, `run-post-launch-feedback-cycle`, `select-game-pm-runbook`, `kickstart-new-project`, `run-design-review-cycle`) were removed in the first-pass refocus.
+- Historical orchestrators (`integrate-design-change`, `process-playtest-findings`, `prepare-for-launch`, `run-market-intelligence-sweep`, `run-mobile-game-runbook`, `run-liveops-game-runbook`, `run-standalone-game-runbook`, `run-pre-build-validation`, `run-post-launch-feedback-cycle`, `select-game-pm-runbook`, `kickstart-new-project`, `run-design-review-cycle`, `build-product-strategy`, `explore-gcd`, `explore-ost`) were removed — they bit off too much for a single session. Invoke the atomic skills directly instead.
 
 ---
 
@@ -146,7 +145,7 @@ Don't barrel into the file write.
 
 ### 10. Log usage
 
-Append a single line to `game-design/.skill-usage-log.md` per the **Usage Log Entry block** in `STANDARD-METADATA.md`:
+Append a single line to `.skill-usage-log.md` per the **Usage Log Entry block** in `STANDARD-METADATA.md`:
 
 ```
 [YYYY-MM-DD] | [skill-name] | [project-slug] | [completed | abandoned | partial] | depth=[fast|normal|deep]
@@ -334,7 +333,7 @@ Meta-skill orchestrators (`run-pre-build-validation`, `run-post-launch-feedback-
 
 `analyze-design-change` was retired; its capabilities (impact matrix, revision order, new decisions surfaced) folded into `explore-design-idea`. The merged skill auto-calibrates phase depth based on a `commitment level` input (early idea / leaning toward / decided pending review / executing) — pre-commit runs emphasize variant generation and fit assessment (the original `explore-design-idea` behavior); post-commit runs emphasize impact tracing (the original `analyze-design-change` behavior). Recommendation framing also calibrates: Develop / Modify / Kill / Formalize at pre-commit; Proceed-as-planned / Scope-down / Pause-and-revisit at post-commit.
 
-Output destination changed: `game-design/explorations/[slug]-explore-[short-name]-[date].md` and `game-design/change-analyses/[slug]-change-[date].md` consolidated into `claudedocs/game-design/[slug]-[short-name]-[date].md`.
+Output destination changed: `game-design/explorations/[slug]-explore-[short-name]-[date].md` and `game-design/change-analyses/[slug]-change-[date].md` consolidated into `discovery/[slug]-[short-name]-[date].md`.
 
 Meta-skill orchestrators rewired: `integrate-design-change` and `process-playtest-findings` now invoke `explore-design-idea` with `commitment level: Decided pending review` instead of calling the deleted `analyze-design-change`. Cosmetic After-completion references in sibling skills (`analyze-playtest`, `prioritize-features`, `run-post-launch-feedback-cycle`, `plan-sprint`) updated similarly.
 
@@ -419,7 +418,7 @@ Working audit doc preserved in `architecture/`:
 
 ### Phase I (Multi-agent patterns — Data & Analytics surfaces)
 
-The 5 skills in the Data & Analytics category received pattern surfaces in this phase. The category is small and internally-coherent — centered on `analytics-engineer`'s domain. One skill (`sql-queries`) is canonically excluded as a pure NL→SQL utility.
+The skills in the Data & Analytics category received pattern surfaces in this phase. The category is small and internally-coherent — centered on `analytics-engineer`'s domain.
 
 **Per-skill pattern decisions:**
 
@@ -427,8 +426,6 @@ The 5 skills in the Data & Analytics category received pattern surfaces in this 
 - `cohort-analysis` — **Orchestrate**. Default: analytics-engineer (math layer) + head-of-product (verdict revision on engagement-flywheel artifact). Cross-skill verdict-revision authority preserved (matches engagement-flywheel's relevant Defaults). Live-ops-designer is Default-promotable for live-service games.
 - `ab-test-analysis` — **Lens (Pattern A only)**. Analytics-engineer's primary deliverable. Verdict (ship/extend/stop) is single-author by design.
 - `sentiment-analysis` — **Lens (Pattern A only)**. Community-manager's primary deliverable per their "feedback pipelines" charter. Lens-as-emphasis-shift variant.
-- `sql-queries` — **N/A (excluded)**. Pure NL→SQL utility per `## When NOT to apply`. No skill-side action.
-
 **No new pattern variants surfaced in Phase I.** All 4 in-pattern skills fit existing variants (2-agent Orchestrate × 2; lens-as-emphasis-shift × 2). Stable pattern coverage.
 
 **Cross-skill interaction worth preserving:** `cohort-analysis` updates the `engagement-flywheel` artifact's verdict in place (similar to OST `--mode update`). Default roster on the head-of-product side is consistent across both skills, ensuring verdict-revision authority remains coherent.
@@ -496,6 +493,6 @@ Working audit doc preserved in `architecture/`:
 
 ## When NOT to apply
 
-If a skill is purely transactional (translates input X to output Y with no judgment calls), the discovery preambles and thinking lenses add friction without insight. Examples already excluded above (`sql-queries`, `prioritization-frameworks`).
+If a skill is purely transactional (translates input X to output Y with no judgment calls), the discovery preambles and thinking lenses add friction without insight. Examples already excluded above (`prioritization-frameworks`).
 
 When in doubt, ask: "Does this skill produce a deliverable that requires the caller's judgment, taste, or strategic input?" If yes, apply the pattern. If no, exclude.

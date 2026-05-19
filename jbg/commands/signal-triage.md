@@ -1,5 +1,5 @@
 ---
-description: "Synthesize post-launch / mid-production signals into a thematically-organized, prioritized opportunity backlog ready for the persistent `opportunity-solution-tree`. Consumes raw feature requests + (optional) `sentiment-analysis` outputs + (optional) `cohort-analysis` outputs + (optional) raw playtest notes, with graceful 1-source fallback (single-source themes are flagged for low confidence). Produces opportunities (not features), grouped by theme, prioritized by Opportunity Score (Importance × (1 − Satisfaction)) × Reach, with rationale and Open Questions per top opportunity. Surfaces contradictions across sources rather than hiding them. Replaces the prior `analyze-feature-requests` skill, expanded to handle multi-source synthesis. Use when reviewing community feedback, processing playtest signals, or refreshing the OST opportunity layer with real-data signals. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md`."
+description: "Synthesize post-launch / mid-production signals into a thematically-organized, prioritized opportunity backlog ready for the persistent `opportunity-solution-tree`. Consumes raw feature requests + (optional) `sentiment-analysis` outputs + (optional) `cohort-analysis` outputs + (optional) raw playtest notes, with graceful 1-source fallback (single-source themes are flagged for low confidence). Produces opportunities (not features), grouped by theme, prioritized by Opportunity Score (Importance × (1 − Satisfaction)) × Reach, with rationale and Open Questions per top opportunity. Surfaces contradictions across sources rather than hiding them. Replaces the prior `analyze-feature-requests` skill, expanded to handle multi-source synthesis. Use when reviewing community feedback, processing playtest signals, or refreshing the OST opportunity layer with real-data signals. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `discovery/[slug]-signal-triage-[YYYY-MM-DD].md`."
 ---
 
 # Signal Triage
@@ -148,7 +148,7 @@ If the user's response materially changes your knowns or assumptions, resubmit `
 - Single-source themes flagged for low confidence
 - Scoring protocol: Importance × (1 − Satisfaction) × Reach; how Reach will be estimated and labeled (qualitative vs. absolute)
 - How contradictions across sources will be surfaced (not hidden)
-- Output path: `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md`
+- Output path: `discovery/[slug]-signal-triage-[YYYY-MM-DD].md`
 - **Default lens:** `council-kahneman` on scoring — squeaky-wheel, recency, availability, confirmation. Live-game signal triage is a bias minefield.
 
 **Work (after approval):**
@@ -170,7 +170,7 @@ For each theme, capture which signal sources contributed. Single-source themes a
 
 Rank top 5–10 opportunities. Note where confidence is low (single-source, small-reach, or contradictory signals).
 
-*Write the report* to `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md` per the Output file format below.
+*Write the report* to `discovery/[slug]-signal-triage-[YYYY-MM-DD].md` per the Output file format below.
 
 **Final review (normal+):** Summarize the top 3 + a contrarian-pick from below the cut + any contradictions surfaced across sources, and confirm: "Ready to lock, or revise?"
 
@@ -219,7 +219,7 @@ When logging usage, suffix the log line with `depth=[fast|normal|deep] sources=[
 
 ## Output file format
 
-Write to `claudedocs/discovery/[slug]-signal-triage-[YYYY-MM-DD].md`:
+Write to `discovery/[slug]-signal-triage-[YYYY-MM-DD].md`:
 
 ````markdown
 # Signal Triage — [Slug]

@@ -1,5 +1,5 @@
 ---
-description: "Structures raw playtest notes, observations, and survey data into actionable design insights — grouping feedback by system, separating what players said from what their behavior meant, identifying patterns across sessions, and producing a prioritized action list. Use when the user has playtest data to analyze, wants to synthesize feedback from multiple sessions, or needs to translate player comments into design decisions. Every phase requires `ExitPlanMode` approval before work begins. Outputs a markdown report to claudedocs/analysis/[slug]-playtest-[YYYY-MM-DD].md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The existing `--express` flag remains, controlling bias-check scope; `--depth` controls Socratic discovery and thinking-lens depth."
+description: "Structures raw playtest notes, observations, and survey data into actionable design insights — grouping feedback by system, separating what players said from what their behavior meant, identifying patterns across sessions, and producing a prioritized action list. Use when the user has playtest data to analyze, wants to synthesize feedback from multiple sessions, or needs to translate player comments into design decisions. Every phase requires `ExitPlanMode` approval before work begins. Outputs a markdown report to analytics/[slug]-playtest-[YYYY-MM-DD].md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The existing `--express` flag remains, controlling bias-check scope; `--depth` controls Socratic discovery and thinking-lens depth."
 ---
 
 # Analyzing a Playtest
@@ -267,7 +267,7 @@ For Polish findings, a one-line suggestion is enough. Watch-list items become te
 
 ## Output file format
 
-Write to `claudedocs/analysis/[slug]-playtest-[YYYY-MM-DD].md`:
+Write to `analytics/[slug]-playtest-[YYYY-MM-DD].md`:
 
 ```markdown
 # Playtest Analysis — [Working Title]
@@ -329,7 +329,7 @@ Write to `claudedocs/analysis/[slug]-playtest-[YYYY-MM-DD].md`:
 [Anything about the playtest setup that affects how the data should be weighted — e.g., "internal team only, so naive-player friction not represented"]
 ```
 
-Confirm: "May I write this to `claudedocs/analysis/[slug]-playtest-[YYYY-MM-DD].md`?"
+Confirm: "May I write this to `analytics/[slug]-playtest-[YYYY-MM-DD].md`?"
 
 ## Output metadata to append
 

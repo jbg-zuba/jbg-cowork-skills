@@ -1,5 +1,5 @@
 ---
-description: "Scores and ranks a backlog of candidate items (features, opportunities, ideas) using a selected prioritization framework — defaults to Jackbox's design-tier 4-axis (Player Value × Strategic Fit × Design Complexity × Risk); supports `--framework {4-axis|opportunity-score|ICE|RICE}` for active rubric-swap. Documents 5 additional reference frameworks (Kano, MoSCoW, Eisenhower, Impact vs Effort, Risk vs Reward, Weighted Decision Matrix) for manual application. Use when the user has a list of candidate items to triage, needs to scope what goes into the next release, or wants a structured comparison across competing items. Outputs a markdown report to game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill has a built-in sanity check; `--depth` controls upstream discovery and downstream stress-testing of the cut line."
+description: "Scores and ranks a backlog of candidate items (features, opportunities, ideas) using a selected prioritization framework — defaults to Jackbox's design-tier 4-axis (Player Value × Strategic Fit × Design Complexity × Risk); supports `--framework {4-axis|opportunity-score|ICE|RICE}` for active rubric-swap. Documents 5 additional reference frameworks (Kano, MoSCoW, Eisenhower, Impact vs Effort, Risk vs Reward, Weighted Decision Matrix) for manual application. Use when the user has a list of candidate items to triage, needs to scope what goes into the next release, or wants a structured comparison across competing items. Outputs a markdown report to execution/[slug]-priorities-[YYYY-MM-DD].md. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill has a built-in sanity check; `--depth` controls upstream discovery and downstream stress-testing of the cut line."
 ---
 
 # Prioritizing a Backlog
@@ -424,7 +424,7 @@ If a missing factor is structural (recurring across many items), document it as 
 - How ties at the cut line will be handled (group together, don't split)
 - Dependency-conflict surfacing (items above the line that depend on items below)
 - Risk/Confidence/Complexity flags that require sprint scheduling
-- Output path: `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md`
+- Output path: `execution/[slug]-priorities-[YYYY-MM-DD].md`
 - **Default lens:** `council-feynman` on cut-line defense — "If a senior PM defended this ranking to a publisher, would the cut line survive the missing-axis question?"
 
 **Work (after approval):**
@@ -445,7 +445,7 @@ Don't draw the line in the middle of a tie. If two items have the same composite
 
 These become inputs to `plan-sprint`.
 
-*Write the report* to `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md` per the Output file format below.
+*Write the report* to `execution/[slug]-priorities-[YYYY-MM-DD].md` per the Output file format below.
 
 **Final review (normal+):** Summarize the top 3 + the cut-line conflict + the missing axis (if any) + the framework choice and confirm: "Ready to lock, or revise?"
 
@@ -453,7 +453,7 @@ These become inputs to `plan-sprint`.
 
 ## Output file format
 
-Write to `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md`. The template adapts to the selected framework — only the Ranking table columns change.
+Write to `execution/[slug]-priorities-[YYYY-MM-DD].md`. The template adapts to the selected framework — only the Ranking table columns change.
 
 ```markdown
 # Backlog Prioritization — [Working Title]
@@ -546,7 +546,7 @@ Write to `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md`. The tem
 3. [Re-prioritize after playtest / milestone if needed]
 ```
 
-Confirm: "May I write this to `game-design/prioritization/[slug]-priorities-[YYYY-MM-DD].md`?"
+Confirm: "May I write this to `execution/[slug]-priorities-[YYYY-MM-DD].md`?"
 
 ## Output metadata to append
 

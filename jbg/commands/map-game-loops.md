@@ -1,5 +1,5 @@
 ---
-description: "Decomposes a game into its behavioral loop structure: Core Loop (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer*), Micro-loops (cyclical sub-verb sequences — Trigger → Action → Result → Evaluation → Return), and Macro-loops (session, progression, and lifecycle wrappers that make the core loop worth returning to). Closes with a Loop Integrity Check testing whether loops connect, return, and reinforce across levels. The complement to `map-game-systems`: systems are the implementation substrate (nouns); loops are the player-behavior pattern over time (verbs + cycles). A team can have a perfect system map and no clarity on its core loop. Use after a GCD exists, alongside or after `map-game-systems`. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Supports `--phase {core|micro|macro|check|all}` (default: all) and `--scope {product | feature: [name] | flow: [name]}` (default: product). The standalone `--phase check` runs the 6-item integrity check against an existing loop map file — useful as a design-review tool for teams who suspect their loop is decaying. Outputs to `game-design/loops/[slug]-loops-[scope].md`."
+description: "Decomposes a game into its behavioral loop structure: Core Loop (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer*), Micro-loops (cyclical sub-verb sequences — Trigger → Action → Result → Evaluation → Return), and Macro-loops (session, progression, and lifecycle wrappers that make the core loop worth returning to). Closes with a Loop Integrity Check testing whether loops connect, return, and reinforce across levels. The complement to `map-game-systems`: systems are the implementation substrate (nouns); loops are the player-behavior pattern over time (verbs + cycles). A team can have a perfect system map and no clarity on its core loop. Use after a GCD exists, alongside or after `map-game-systems`. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Supports `--phase {core|micro|macro|check|all}` (default: all) and `--scope {product | feature: [name] | flow: [name]}` (default: product). The standalone `--phase check` runs the 6-item integrity check against an existing loop map file — useful as a design-review tool for teams who suspect their loop is decaying. Outputs to `design/[slug]-loops-[scope].md`."
 ---
 
 # Mapping Game Loops
@@ -42,8 +42,8 @@ Do not use for:
 1. **Project slug** — kebab-case; matches existing GCD if one exists.
 2. **Scope** — `--scope {product | feature: [name] | flow: [name]}` (default: `product`).
 3. **Phase** — `--phase {core | micro | macro | check | all}` (default: `all`).
-4. **GCD location** — read `game-design/concepts/[slug]-concept.md` if it exists. If not, ask whether to run `brainstorm-game-concept` first or to proceed with a verbal premise (flagged in the output as "no GCD reference").
-5. **System map (optional)** — if `game-design/system-maps/[slug]-system-map.md` exists, read it before Phase 1. Cross-reference systems against loop elements during Phase 4.
+4. **GCD location** — read `design/[slug]-concept.md` if it exists. If not, ask whether to run `brainstorm-game-concept` first or to proceed with a verbal premise (flagged in the output as "no GCD reference").
+5. **System map (optional)** — if `design/[slug]-system-map.md` exists, read it before Phase 1. Cross-reference systems against loop elements during Phase 4.
 
 ## Recommended invoking agents
 
@@ -301,13 +301,13 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 **Objective:** Test whether the loop hierarchy actually works as a connected system. Produce a prioritized findings list.
 
 **Plan must cover:**
-- Standalone vs. inline use: if `--phase check`, the prior loop map file at `game-design/loops/[slug]-loops-[scope].md` is the input
+- Standalone vs. inline use: if `--phase check`, the prior loop map file at `design/[slug]-loops-[scope].md` is the input
 - The six integrity checks (Return Path / Upward Feed / Reward Schedule Fit / Session Exit Criteria / Loop Decay Risk / Pillar Coverage) and their order
 - The invert-reasoning frame: "What would have to be true for this loop structure to fail structurally?"
 - Priority classification scheme (Structural / Risk / Watch)
 - **Default lens:** `council-socrates` on every Structural finding — "What would have to be true for this finding to be wrong? Is there a design intent we missed?"
 
-**Standalone use:** when invoked as `--phase check` and a prior output exists at `game-design/loops/[slug]-loops-[scope].md`, read that file before running. This makes Phase 4 useful as a recurring design-review tool for teams who suspect their loop has decayed mid-production.
+**Standalone use:** when invoked as `--phase check` and a prior output exists at `design/[slug]-loops-[scope].md`, read that file before running. This makes Phase 4 useful as a recurring design-review tool for teams who suspect their loop has decayed mid-production.
 
 **Invert-reasoning invocation (all depth levels):** before running the six checks, ask: *"What would have to be true for this loop structure to fail — not at the micro level, but structurally? What is the load-bearing assumption the whole hierarchy rests on?"* This frames the check as adversarial diagnosis, not rubber-stamping.
 
@@ -352,17 +352,17 @@ When logging usage, suffix the log line with `depth=[fast|normal|deep] phase=[N|
 
 ## Output file format
 
-Write to `game-design/loops/[slug]-loops-[scope].md` (where `[scope]` is `product`, `feature-[name]`, or `flow-[name]`).
+Write to `design/[slug]-loops-[scope].md` (where `[scope]` is `product`, `feature-[name]`, or `flow-[name]`).
 
-Confirm before writing: *"May I write this to `game-design/loops/[slug]-loops-[scope].md`?"*
+Confirm before writing: *"May I write this to `design/[slug]-loops-[scope].md`?"*
 
 ````markdown
 # [Working Title] — Loop Map
 
 **Slug:** [slug]
 **Scope:** [product / feature: [name] / flow: [name]]
-**GCD reference:** game-design/concepts/[slug]-concept.md
-**System map reference:** game-design/system-maps/[slug]-system-map.md (or: none)
+**GCD reference:** design/[slug]-concept.md
+**System map reference:** design/[slug]-system-map.md (or: none)
 **Last Updated:** [YYYY-MM-DD]
 **Depth:** [fast | normal | deep]
 

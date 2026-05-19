@@ -1,5 +1,5 @@
 ---
-description: "Analyze competitors with strengths, weaknesses, and differentiation opportunities. Identifies direct competitors and maps the competitive landscape. Use when doing competitive research, preparing a competitive brief, or finding differentiation opportunities. Every phase requires `ExitPlanMode` approval before work begins. Depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Analyze competitors with strengths, weaknesses, and differentiation opportunities. Identifies direct competitors and maps the competitive landscape. Use when doing competitive research, preparing a competitive brief, or finding differentiation opportunities. Every phase requires `ExitPlanMode` approval before work begins. Depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `strategy/[slug]-competitor-analysis-[YYYY-MM-DD].md`."
 ---
 
 # Competitor Analysis
@@ -179,6 +179,12 @@ For each of the 5 competitors:
 - Segments or use cases to target or avoid
 - Competitive threats to monitor
 - 12-18 month competitive risks and opportunities
+
+## Output file
+
+Write the final report to `strategy/[slug]-competitor-analysis-[YYYY-MM-DD].md`.
+
+---
 
 ## Best Practices
 

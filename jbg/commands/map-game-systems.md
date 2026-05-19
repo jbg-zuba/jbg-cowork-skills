@@ -1,5 +1,5 @@
 ---
-description: "Decomposes a game concept into a system map showing pillar systems, supporting systems, their dependencies, and a recommended design order with risk flags. Use after a Game Concept Document exists, or when the user asks to map design dependencies, identify what to design first, or break a concept into systems. Outputs a markdown file with a Mermaid dependency diagram and prioritized design queue to game-design/system-maps/[slug]-system-map.md. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Decomposes a game concept into a system map showing pillar systems, supporting systems, their dependencies, and a recommended design order with risk flags. Use after a Game Concept Document exists, or when the user asks to map design dependencies, identify what to design first, or break a concept into systems. Outputs a markdown file with a Mermaid dependency diagram and prioritized design queue to design/[slug]-system-map.md. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Mapping Game Systems
@@ -27,7 +27,7 @@ Do not use for:
 ## Required input
 
 1. **Project slug** — must match an existing GCD if one exists. If no GCD exists, recommend a slug from the working title and confirm.
-2. **GCD location check** — read `game-design/concepts/[slug]-concept.md` if it exists. If not, ask the user to either run `brainstorm-game-concept` first, or provide a quick verbal premise inline.
+2. **GCD location check** — read `design/[slug]-concept.md` if it exists. If not, ask the user to either run `brainstorm-game-concept` first, or provide a quick verbal premise inline.
 
 ## Recommended invoking agents (Pattern A)
 
@@ -128,7 +128,7 @@ If the user's response materially changes your knowns or assumptions, resubmit `
 **Objective:** Locate or capture the concept, extract pillar systems from the GCD, and identify the supporting systems that serve them.
 
 **Plan must cover:**
-- Whether the GCD exists at `game-design/concepts/[slug]-concept.md` or premise is captured inline
+- Whether the GCD exists at `design/[slug]-concept.md` or premise is captured inline
 - Pillar list source and whether the caller wants to confirm/edit before extraction
 - Cap on supporting systems (default ~10–12) and which cross-cutting systems (save / UI / audio / settings / accessibility) are in-scope
 - Any "supporting systems" the caller suspects might actually be hidden pillars
@@ -136,7 +136,7 @@ If the user's response materially changes your knowns or assumptions, resubmit `
 
 **Work (after approval):**
 
-*Locate or capture the concept.* If `game-design/concepts/[slug]-concept.md` exists: read it, extract the Pillars section, and confirm the pillar list with the user.
+*Locate or capture the concept.* If `design/[slug]-concept.md` exists: read it, extract the Pillars section, and confirm the pillar list with the user.
 
 If not: ask "Do you want to run `brainstorm-game-concept` first, or proceed with a quick verbal premise?" If proceeding inline: capture premise + 3–5 pillar names in 2 minutes of dialogue. Flag in the output that no GCD reference exists.
 
@@ -210,7 +210,7 @@ If the user is unsure, propose a flag based on:
 **Plan must cover:**
 - Ordering rules (topological → risk-weighted → pillar-first) and any caller exceptions
 - Critical inputs from Phase 2: dependency graph + risk flags
-- Output path: `game-design/system-maps/[slug]-system-map.md`
+- Output path: `design/[slug]-system-map.md`
 - Whether circular-dependency resolutions are documented in-line or as open questions
 - **Default lens:** `council-rams` on ordering tradeoffs — "If we could only design 3 systems before a milestone playtest, which 3 — and what does that tell us about the order?"
 
@@ -224,19 +224,19 @@ If the user is unsure, propose a flag based on:
 
 Present the proposed order to the user. Confirm before writing.
 
-*Write the system map* to `game-design/system-maps/[slug]-system-map.md` per the Output file format below.
+*Write the system map* to `design/[slug]-system-map.md` per the Output file format below.
 
 **Final review (normal+):** Summarize the design order + which pillar carries the most differentiation risk, and confirm: "Ready to lock, or revise?"
 
 ## Output file format
 
-Write to `game-design/system-maps/[slug]-system-map.md`:
+Write to `design/[slug]-system-map.md`:
 
 ````markdown
 # [Working Title] — System Map
 
 **Slug:** [slug]
-**Concept reference:** game-design/concepts/[slug]-concept.md
+**Concept reference:** design/[slug]-concept.md
 **Last Updated:** [YYYY-MM-DD]
 
 ## Pillar Systems
@@ -275,7 +275,7 @@ graph TD
 - [Things the user couldn't answer yet]
 ````
 
-Confirm: "May I write this to `game-design/system-maps/[slug]-system-map.md`?"
+Confirm: "May I write this to `design/[slug]-system-map.md`?"
 
 ## Output metadata to append
 

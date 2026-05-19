@@ -1,5 +1,5 @@
 ---
-description: "Takes an Opportunity from the OST and generates 3–5 candidate Solutions, each with a hypothesis seed (XYZ form: 'If we ship X, then Y population will Z'). Forces divergence across at least 2 dimensions (e.g., direct fix / system-level fix / sidestep) so the team isn't anchored on the first idea. Light fit-check against GCD pillars, audience, and existing systems; recommends top 1–2 candidates for further pressure-testing via `explore-design-idea` or experiment design via `design-experiments`. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op add --layer solution` per chosen candidate) or added to the tree via `explore-ost`. Use when an Opportunity is in the OST and the team needs candidate Solutions to consider — *before* committing to one. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md."
+description: "Takes an Opportunity from the OST and generates 3–5 candidate Solutions, each with a hypothesis seed (XYZ form: 'If we ship X, then Y population will Z'). Forces divergence across at least 2 dimensions (e.g., direct fix / system-level fix / sidestep) so the team isn't anchored on the first idea. Light fit-check against GCD pillars, audience, and existing systems; recommends top 1–2 candidates for further pressure-testing via `explore-design-idea` or experiment design via `design-experiments`. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op add --layer solution` per chosen candidate). Use when an Opportunity is in the OST and the team needs candidate Solutions to consider — *before* committing to one. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md."
 ---
 
 # Ideating Solutions for an Opportunity
@@ -10,7 +10,7 @@ This skill answers the question: *"Given this Opportunity, what could we build?"
 
 The skill enforces solution divergence — the first idea is rarely the best, and a single solution per opportunity skips the comparison that produces the best build call. Per Torres's framing: "Always generate at least 3 solutions per opportunity before choosing."
 
-This skill **generates** candidates; it doesn't pressure-test them deeply (`explore-design-idea` does that), it doesn't design experiments to validate them (`design-experiments` does that), and it doesn't add them to the OST automatically (the caller decides which to add via `explore-ost` or `opportunity-solution-tree --op add`).
+This skill **generates** candidates; it doesn't pressure-test them deeply (`explore-design-idea` does that), it doesn't design experiments to validate them (`design-experiments` does that), and it doesn't add them to the OST automatically (the caller decides which to add via `opportunity-solution-tree --op add`).
 
 ## When to use
 
@@ -18,14 +18,14 @@ Activate when the caller:
 
 - Has an Opportunity in the OST (or is about to add one) and wants candidate Solutions before committing to any
 - Says "what could we do about [opportunity]?" or "brainstorm solutions for [opportunity]"
-- Is at the Solution layer of `explore-ost` and wants exploratory help generating candidates
+- Wants exploratory help generating Solution candidates for an existing Opportunity
 - Has been anchored on a single Solution idea and wants alternatives surfaced
 
 Do not use for:
 
 - Pressure-testing a *specific* Solution proposal — that's `explore-design-idea`
 - Designing the experiment to validate a Solution — that's `design-experiments`
-- Generic feature ideation without an Opportunity to anchor — frame the Opportunity first via `assumption-mapping`, `signal-triage`, or `explore-ost` Opportunity-layer work
+- Generic feature ideation without an Opportunity to anchor — frame the Opportunity first via `assumption-mapping` or `signal-triage`
 - Whole-game concept ideation — that's `brainstorm-game-concept`
 
 ## Required input
@@ -161,7 +161,7 @@ This is a fit-check, not a deep pressure-test. For deep pressure-testing of the 
 Recommend a hand-off path per candidate:
 - "**Pressure-test this:** route to `explore-design-idea` with commitment level 'Early idea' or 'Leaning toward'"
 - "**Test this directly:** route to `design-experiments` if the hypothesis is testable as-is"
-- "**Add to OST as 'proposed':** route to `explore-ost` Solution-layer add or `opportunity-solution-tree --op add --layer solution`"
+- "**Add to OST as 'proposed':** route to `opportunity-solution-tree --op add --layer solution`"
 
 **Refinement (normal+):** "Of the 5 candidates, which one would the team be most upset to lose if we cut to top 2? Of the recommended top 2, which one would you most regret if it failed silently?"
 
@@ -169,7 +169,7 @@ Recommend a hand-off path per candidate:
 
 ### Phase 3: Output
 
-**Objective:** Write the candidate-solutions file to `claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md`.
+**Objective:** Write the candidate-solutions file to `discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md`.
 
 **Plan must cover:**
 - Final candidate set + recommended top 1–2 from Phase 2
@@ -231,7 +231,7 @@ Recommend a hand-off path per candidate:
 ## Hand-off
 
 - Pressure-test the recommended candidate(s): `/jbg:explore-design-idea`
-- Add chosen candidate(s) to OST: `/jbg:explore-ost` (guided) or `opportunity-solution-tree --op add --layer solution`
+- Add chosen candidate(s) to OST: `opportunity-solution-tree --op add --layer solution`
 - Once added to OST, design experiments for the hypothesis seeds: `/jbg:design-experiments`
 ```
 
@@ -320,6 +320,6 @@ When logging usage, suffix the log line with `depth=[fast|normal|deep]`.
 Recommend:
 
 - "Pressure-test the recommended Solution candidate(s) via `/jbg:explore-design-idea` (commitment level: Early idea or Leaning toward) before committing."
-- "Add chosen candidate(s) to the OST as 'proposed' Solutions via `/jbg:explore-ost` Solution-layer add, or `opportunity-solution-tree --op add --layer solution`."
+- "Add chosen candidate(s) to the OST as 'proposed' Solutions via `opportunity-solution-tree --op add --layer solution`."
 - "Once a Solution is added, design experiments for its hypothesis seed via `/jbg:design-experiments`."
 - "If none of the candidates feel right, the Opportunity may be wrongly framed — re-run `assumption-mapping` or `signal-triage` to surface a better Opportunity."

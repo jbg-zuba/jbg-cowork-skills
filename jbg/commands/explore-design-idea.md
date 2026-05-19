@@ -1,5 +1,5 @@
 ---
-description: "Evaluate any design idea — net-new exploration or iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commitment produces Develop / Modify / Kill / Formalize; post-commitment produces Proceed-as-planned / Scope-down / Pause-and-revisit. Replaces the prior `analyze-design-change` skill, which handled only the post-commitment case as a separate workflow. Use whenever you have a design idea (new feature, mechanic, system, or modification of any existing design) and want a structured artifact that captures fit, system / loop touch, balance / risk, impact, and a defensible recommendation. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill invokes `council-rams` mid-flow when variants are warranted; `--depth` controls how aggressively the recommendation is stress-tested against motivated reasoning. Outputs to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`."
+description: "Evaluate any design idea — net-new exploration or iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commitment produces Develop / Modify / Kill / Formalize; post-commitment produces Proceed-as-planned / Scope-down / Pause-and-revisit. Replaces the prior `analyze-design-change` skill, which handled only the post-commitment case as a separate workflow. Use whenever you have a design idea (new feature, mechanic, system, or modification of any existing design) and want a structured artifact that captures fit, system / loop touch, balance / risk, impact, and a defensible recommendation. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill invokes `council-rams` mid-flow when variants are warranted; `--depth` controls how aggressively the recommendation is stress-tested against motivated reasoning. Outputs to `discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`."
 ---
 
 # Exploring a Design Idea
@@ -32,18 +32,17 @@ Activate when the user:
 
 Do not use for:
 
-- A brand-new whole-game concept → use `explore-gcd` or `brainstorm-game-concept`
+- A brand-new whole-game concept → use `brainstorm-game-concept`
 - Routine prioritization across many features → use `prioritize-features`
 - Capturing the rationale of an already-made decision (no design exploration needed) → document in your project's decision log directly
-- Formal post-decision integration (chains this skill + DDR + brief revisions) → use `/jbg:explore-gcd` (refine the affected GCD layer) (meta-skill)
 
 ## Required input
 
 1. **Project slug** — required; must reference an existing GCD.
 2. **Idea short-name** — kebab-case, used in filename (e.g., `pet-companions`, `queue-vs-browse-multiplayer`, `f2p-pivot`).
-3. **GCD reference** — read `game-design/concepts/[slug]-concept.md` to ground the exploration.
-4. **System map reference** (optional) — read `game-design/system-maps/[slug]-system-map.md` if it exists.
-5. **Loop map reference** (optional) — read `game-design/loops/[slug]-loops-product.md` if it exists. The loop map sharpens System / Loop Touch in Phase 3.
+3. **GCD reference** — read `design/[slug]-concept.md` to ground the exploration.
+4. **System map reference** (optional) — read `design/[slug]-system-map.md` if it exists.
+5. **Loop map reference** (optional) — read `design/[slug]-loops-product.md` if it exists. The loop map sharpens System / Loop Touch in Phase 3.
 6. **Brief and DDR references** (optional) — for high-commitment cases, read all briefs and DDRs for the slug to surface impact across the design corpus.
 
 ## Methodology
@@ -320,10 +319,10 @@ The change/idea itself is one decision. Flag any *new* decisions the change forc
 
 **Pre-commitment (Early idea / Leaning toward):**
 
-- **Develop further** — clear fit, manageable risk; recommend folding into the GCD ecosystem via `explore-gcd` (refine the affected layer), possibly preceded by a deeper balance review via `/jbg:council` with `game-designer` + `economy-designer` + `live-ops-designer`
+- **Develop further** — clear fit, manageable risk; recommend folding into the GCD ecosystem (refine the affected GCD section, system map, or loop map directly), possibly preceded by a deeper balance review via `/jbg:council` with `game-designer` + `economy-designer` + `live-ops-designer`
 - **Modify, then revisit** — fit problem or balance concern that's solvable; describe the modification and recommend re-running this skill on the modified version
 - **Kill** — conflicts with the GCD, fails balance, or carries unjustifiable risk; document the reasoning so the team has a record (avoiding zombie ideas that resurface)
-- **Formalize via integration** — informally validated through this exploration and ready for `/jbg:explore-gcd` (refine the affected GCD layer) (this happens when the exploration itself was the final check before committing)
+- **Formalize via integration** — informally validated through this exploration and ready for integration into the GCD ecosystem (refine the affected GCD section, system map, or loop map directly)
 
 **Post-commitment (Decided pending review / Executing):**
 
@@ -333,7 +332,7 @@ The change/idea itself is one decision. Flag any *new* decisions the change forc
 
 **Hybrid (ambiguous middle):**
 
-If commitment is mixed (e.g., "we want some version of this but haven't picked which") combine frames: e.g., *"Modify [variant A] then proceed; specifically, scope-down to the lighter variant from Phase 2 and execute via `/jbg:explore-gcd` (refine the affected GCD layer)."*
+If commitment is mixed (e.g., "we want some version of this but haven't picked which") combine frames: e.g., *"Modify [variant A] then proceed; specifically, scope-down to the lighter variant from Phase 2 and integrate into the affected GCD layer directly."*
 
 **Always articulate the runner-up.** If recommending Develop, what's the strongest case for Modify? If recommending Proceed-as-planned, what's the case for Scope-down?
 
@@ -341,9 +340,9 @@ If commitment is mixed (e.g., "we want some version of this but haven't picked w
 
 ## Output file format
 
-Write to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`.
+Write to `discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`.
 
-Confirm before writing: *"May I write this to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`?"*
+Confirm before writing: *"May I write this to `discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`?"*
 
 ````markdown
 # Design Idea Exploration: [Idea name in human form]
@@ -450,7 +449,7 @@ Confirm before writing: *"May I write this to `claudedocs/discovery/[slug]-explo
 *(Choose the section that matches the verdict.)*
 
 **If Develop further:**
-- [Fold into the GCD ecosystem via `explore-gcd --layer {gcd|systems|loops}` for the affected layer]
+- [Refine the affected GCD section, system map, or loop map directly using the relevant skill (`brainstorm-game-concept`, `map-game-systems`, `map-game-loops`)]
 - [If balance risk is Medium or High, run `/jbg:council` with `game-designer` + `economy-designer` + `live-ops-designer` for a balance review first]
 
 **If Modify, then revisit:**
@@ -462,15 +461,15 @@ Confirm before writing: *"May I write this to `claudedocs/discovery/[slug]-explo
 - This record exists so the idea is not silently re-proposed without addressing the blocker.
 
 **If Formalize / Proceed-as-planned:**
-- Run `/jbg:explore-gcd` (refine the affected GCD layer) next, citing this exploration as input.
+- Refine the affected GCD section, system map, or loop map directly, citing this exploration as input.
 
 **If Scope-down:**
 - Reduced version proposed: [description]
-- Re-run `explore-design-idea` on the scoped-down version, then `/jbg:explore-gcd` (refine the affected GCD layer) if it lands.
+- Re-run `explore-design-idea` on the scoped-down version, then refine the affected GCD layer if it lands.
 
 **If Pause-and-revisit:**
 - Blocking issue: [describe]
-- Resolve before `/jbg:explore-gcd` (refine the affected GCD layer).
+- Resolve before integrating into the GCD ecosystem.
 
 ---
 
@@ -511,7 +510,7 @@ Do not:
 - Recommend Develop / Proceed-as-planned without a clear pillar/fantasy connection — that's how scope creeps
 - Conflate "I personally like this idea" with "this fits the concept" — the GCD is the standard
 - Soften severity in the impact matrix to make a decided change look cheaper than it is
-- Make the change yourself — analysis and recommendation only; integration is `/jbg:explore-gcd` (refine the affected GCD layer)'s job
+- Make the change yourself — analysis and recommendation only; integration into the GCD ecosystem is a separate step
 - Write more than 3 pages for early-idea runs (exploration is light by design); decided-change runs may legitimately be longer to cover the impact matrix
 
 ## Exploratory mode (`--depth`)
@@ -561,10 +560,10 @@ When logging usage, suffix the log line with `depth=[fast|normal|deep] commitmen
 
 Recommend the path implied by the recommendation:
 
-- **Develop further:** "Fold into the GCD ecosystem — run `explore-gcd` to refine the affected layer."
+- **Develop further:** "Fold into the GCD ecosystem — run `brainstorm-game-concept`, `map-game-systems`, or `map-game-loops` to refine the affected layer."
 - **Modify, then revisit:** "Once the modification is concrete, re-run this skill on the modified version."
 - **Kill:** "Done. Record kept so the idea isn't silently re-proposed."
-- **Formalize:** "Run `/jbg:explore-gcd` (refine the affected GCD layer) next, citing this exploration as input. The meta-skill will chain this exploration's impact matrix + a DDR + a brief revision plan."
-- **Proceed-as-planned:** "Run `/jbg:explore-gcd` (refine the affected GCD layer) next. The impact matrix here feeds directly into its workflow."
-- **Scope-down:** "Re-run `explore-design-idea` on the scoped-down variant. If the scoped version passes, run `/jbg:explore-gcd` (refine the affected GCD layer) on it."
+- **Formalize:** "Refine the affected GCD layer next, citing this exploration as input — run the relevant design skill (`brainstorm-game-concept`, `map-game-systems`, `map-game-loops`) to chain this exploration's impact matrix + a DDR + a brief revision plan."
+- **Proceed-as-planned:** "Refine the affected GCD layer next. The impact matrix here feeds directly into that work."
+- **Scope-down:** "Re-run `explore-design-idea` on the scoped-down variant. If the scoped version passes, refine the affected GCD layer."
 - **Pause-and-revisit:** "Resolve the blocking issue before integration. Document the resolution decision in your project's decision log, then re-run this skill."

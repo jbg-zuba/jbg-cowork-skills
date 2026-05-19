@@ -347,7 +347,7 @@ Comprehensive analysis with full expert commentary, examples, and implementation
 ### Workflow Integration with jbg artifacts
 ```bash
 # Review a PRD or design doc produced earlier in the toolkit
-/jbg:spec-panel @claudedocs/discovery/[slug]-explore-[short-name]-[date].md --mode critique --focus requirements,testing
+/jbg:spec-panel @discovery/[slug]-explore-[short-name]-[date].md --mode critique --focus requirements,testing
 
 # Iterative refinement based on feedback
 /jbg:spec-panel @improved_spec.md --mode discussion --iterations 2

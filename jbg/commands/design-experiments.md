@@ -1,5 +1,5 @@
 ---
-description: "Design validation experiments with rigor determined per item — items with no real users yet get Lean Startup XYZ-hypothesis pretotypes (landing pages, explainer videos, pre-orders, Wizard of Oz, Concierge MVPs); items with real users available get rigorous A/B test design (sample-size validation, SRM checks, guardrail metrics, risk mitigation). A single run can mix rigor levels — useful mid-production when validating both shipped-feature changes (production rigor) and pre-launch concept extensions (pretotype rigor) in the same session. Every phase requires `ExitPlanMode` approval before work begins. Produces an executable experiment spec per assumption/opportunity input: hypothesis, method, primary metric, success threshold, kill criterion, sample-size or skin-in-the-game requirement, and confidence note flagging where the design is fragile. Replaces the prior `brainstorm-experiments-new` and `brainstorm-experiments-existing` skills. Use after `assumption-mapping` (pre-launch / mid-production assumptions) or after `opportunity-solution-tree` Phase 4 (post-launch hypothesis seeds) to harden experiment ideas into executable specs. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-experiments-[YYYY-MM-DD].md`."
+description: "Design validation experiments with rigor determined per item — items with no real users yet get Lean Startup XYZ-hypothesis pretotypes (landing pages, explainer videos, pre-orders, Wizard of Oz, Concierge MVPs); items with real users available get rigorous A/B test design (sample-size validation, SRM checks, guardrail metrics, risk mitigation). A single run can mix rigor levels — useful mid-production when validating both shipped-feature changes (production rigor) and pre-launch concept extensions (pretotype rigor) in the same session. Every phase requires `ExitPlanMode` approval before work begins. Produces an executable experiment spec per assumption/opportunity input: hypothesis, method, primary metric, success threshold, kill criterion, sample-size or skin-in-the-game requirement, and confidence note flagging where the design is fragile. Replaces the prior `brainstorm-experiments-new` and `brainstorm-experiments-existing` skills. Use after `assumption-mapping` (pre-launch / mid-production assumptions) or after `opportunity-solution-tree` Phase 4 (post-launch hypothesis seeds) to harden experiment ideas into executable specs. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `discovery/[slug]-experiments-[YYYY-MM-DD].md`."
 ---
 
 # Design Experiments
@@ -236,7 +236,7 @@ Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
 ## Output file format
 
-Write to `claudedocs/discovery/[slug]-experiments-[YYYY-MM-DD].md`:
+Write to `discovery/[slug]-experiments-[YYYY-MM-DD].md`:
 
 ````markdown
 # Experiment Specs — [Slug]

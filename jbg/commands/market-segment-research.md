@@ -1,5 +1,5 @@
 ---
-description: "Three-phase exploratory customer-research pipeline for a game concept — Phase 1 Market Exploration with TAM/SAM/SOM sizing and 3–5 candidate segments, Phase 2 Behavioral Segmentation with narrative personas, Phase 3 Beachhead + Ideal Customer Profile (ICP) selection. Socratic, research-grounded, and depth-tunable: the agent thinks *with* the caller through `AskUserQuestion` discovery preambles, web/research grounding, and explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`) — producing one synthesis report. Every phase requires `ExitPlanMode` approval before work begins. Use when exploring market segments, sizing a market (TAM/SAM/SOM), identifying target audiences, building user personas, segmenting users behaviorally, choosing a first beachhead market, or defining an ICP. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy_and_market/[slug]-[date].md`."
+description: "Three-phase exploratory customer-research pipeline for a game concept — Phase 1 Market Exploration with TAM/SAM/SOM sizing and 3–5 candidate segments, Phase 2 Behavioral Segmentation with narrative personas, Phase 3 Beachhead + Ideal Customer Profile (ICP) selection. Socratic, research-grounded, and depth-tunable: the agent thinks *with* the caller through `AskUserQuestion` discovery preambles, web/research grounding, and explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`) — producing one synthesis report. Every phase requires `ExitPlanMode` approval before work begins. Use when exploring market segments, sizing a market (TAM/SAM/SOM), identifying target audiences, building user personas, segmenting users behaviorally, choosing a first beachhead market, or defining an ICP. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `strategy/[slug]-[date].md`."
 ---
 
 # Market & Segment Research
@@ -154,7 +154,7 @@ Market & Segment Research for [slug]:
 - [ ] Phase 2: Behavioral Segmentation + Personas
 - [ ] Phase 3: Beachhead + ICP
 - [ ] Final collaborative review
-- [ ] Synthesis report written to claudedocs/strategy_and_market/[slug]-[YYYY-MM-DD].md
+- [ ] Synthesis report written to strategy/[slug]-[YYYY-MM-DD].md
 ```
 
 ### Phase 1 — Market Exploration + Sizing
@@ -232,7 +232,7 @@ Market & Segment Research for [slug]:
 
 ## Synthesis report
 
-Single deliverable at `claudedocs/strategy_and_market/[slug]-[YYYY-MM-DD].md`. Use today's date.
+Single deliverable at `strategy/[slug]-[YYYY-MM-DD].md`. Use today's date.
 
 **Final collaborative review (mandatory in normal+).** Before writing the file, summarize the load-bearing claims and ask: "Ready to lock this, or revise?"
 
@@ -299,7 +299,7 @@ Structure:
 
 ## Log usage (mandatory final step)
 
-Before the After-completion summary, append a single line to `game-design/.skill-usage-log.md` per the **Usage Log Entry block** (Block 3) in `STANDARD-METADATA.md`:
+Before the After-completion summary, append a single line to `.skill-usage-log.md` per the **Usage Log Entry block** (Block 3) in `STANDARD-METADATA.md`:
 
 ```
 [YYYY-MM-DD] | market-segment-research | [project-slug] | [completed | abandoned | partial] | depth=[fast|normal|deep]

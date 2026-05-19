@@ -1,14 +1,14 @@
 ---
-description: "Tree-mechanics primitive for the Opportunity Solution Tree (OST) — the persistent backbone artifact of Discovery in this toolkit. Provides CRUD operations on a strict-tree OST file: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Mutating ops (init/add/edit/remove) require `ExitPlanMode` approval before writing to the OST file. Not an exploratory skill — for guided OST sessions with skill-routing per layer, use the `explore-ost` orchestrator command. Other skills and orchestrators call this skill directly for programmatic single-node operations. Outputs to `claudedocs/discovery/[slug]-ost-[scope].md` (one file per scope, one tree per outcome scope, maintained over months/years)."
+description: "Tree-mechanics primitive for the Opportunity Solution Tree (OST) — the persistent backbone artifact of Discovery in this toolkit. Provides CRUD operations on a strict-tree OST file: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Mutating ops (init/add/edit/remove) require `ExitPlanMode` approval before writing to the OST file. Not an exploratory skill — other skills call this skill directly for programmatic single-node operations. Outputs to `discovery/[slug]-ost-[scope].md` (one file per scope, one tree per outcome scope, maintained over months/years)."
 ---
 
 ## Opportunity Solution Tree (OST) — Mechanics
 
-This skill is a **primitive** — it provides CRUD operations on the OST artifact and enforces tree integrity. It is not Socratic, not depth-tunable, and does not run a Pattern B agent consult. For a guided OST session that walks the caller through Outcome → Opportunity → Solution → Hypothesis layers with per-layer skill-hooks, use **`/jbg:explore-ost`** (orchestrator command).
+This skill is a **primitive** — it provides CRUD operations on the OST artifact and enforces tree integrity. It is not Socratic, not depth-tunable, and does not run a Pattern B agent consult.
 
 This skill is intended for:
 
-- **Programmatic node operations** invoked by other skills/orchestrators (e.g., a post-launch synthesis chain adding signal-shaped opportunities; `explore-ost` adds/edits/removes nodes during a guided session)
+- **Programmatic node operations** invoked by other skills (e.g., a post-launch synthesis chain adding signal-shaped opportunities)
 - **Quick captures** by users who already know what they want to add and don't need a guided walk
 - **Tree integrity validation** on demand (called before milestone reviews or during catalog audits)
 
@@ -33,9 +33,9 @@ Each child has exactly one parent. Cascade-delete removes the subtree rooted at 
 
 OST is **scope-neutral**. One file per scope:
 
-- **Product scope** — `claudedocs/discovery/[slug]-ost-product.md`. Outcome is a top-level KPI (D7 retention, Year-1 SOM, etc.).
-- **Feature scope** — `claudedocs/discovery/[slug]-ost-feature-[name].md`. Outcome is feature-specific (time-to-first-multiplayer-match, feature adoption rate, etc.).
-- **Flow scope** — `claudedocs/discovery/[slug]-ost-flow-[name].md`. Outcome is flow-specific (matchmaking-entry success rate, onboarding completion, etc.).
+- **Product scope** — `discovery/[slug]-ost-product.md`. Outcome is a top-level KPI (D7 retention, Year-1 SOM, etc.).
+- **Feature scope** — `discovery/[slug]-ost-feature-[name].md`. Outcome is feature-specific (time-to-first-multiplayer-match, feature adoption rate, etc.).
+- **Flow scope** — `discovery/[slug]-ost-flow-[name].md`. Outcome is flow-specific (matchmaking-entry success rate, onboarding completion, etc.).
 
 A project can have multiple OSTs alive simultaneously — typically one product-scope plus 0–N feature/flow trees. Trees are not auto-linked across scopes.
 
@@ -63,7 +63,7 @@ Before any file-writing work in a mutating-op phase, you MUST execute these thre
 
 If the user's response materially changes your knowns or assumptions, resubmit `ExitPlanMode` with the revised plan before continuing.
 
-**Programmatic / chained invocations.** When this skill is called by another skill or orchestrator (e.g., `signal-triage` chaining a batch of `--op add` calls, or `explore-ost` adding a node during a guided session), the Plan Gate is satisfied by the calling skill's already-approved plan IF that plan explicitly covers the OST mutation (operation, layer, parent, field values). If the calling skill's plan does not cover the mutation in advance, this skill must run its own Plan Gate before writing. Read-only ops (`--op read`, `--op validate`) never require a Plan Gate.
+**Programmatic / chained invocations.** When this skill is called by another skill (e.g., `signal-triage` chaining a batch of `--op add` calls), the Plan Gate is satisfied by the calling skill's already-approved plan IF that plan explicitly covers the OST mutation (operation, layer, parent, field values). If the calling skill's plan does not cover the mutation in advance, this skill must run its own Plan Gate before writing. Read-only ops (`--op read`, `--op validate`) never require a Plan Gate.
 
 **Per-op gate applicability:**
 
@@ -80,7 +80,7 @@ If the user's response materially changes your knowns or assumptions, resubmit `
 
 ## Operations API
 
-Invocation: `$ARGUMENTS` includes `--op <operation>` plus operation-specific parameters. Default if `--op` is omitted: error with usage hint pointing to `explore-ost` for guided work.
+Invocation: `$ARGUMENTS` includes `--op <operation>` plus operation-specific parameters. Default if `--op` is omitted: error with usage hint.
 
 ### `--op init` — Phase: Init (Plan Gate required)
 
@@ -131,7 +131,7 @@ Add a single new node to the tree.
 - `--slug <project-slug>`
 - `--scope <product | feature:[name] | flow:[name]>`
 - `--layer <outcome|opportunity|solution|hypothesis>` — which layer to add at
-- `--parent <id>` — parent node ID. Required for `opportunity`, `solution`, `hypothesis`. For `outcome`: omit (a tree can have multiple Outcomes at the root if `explore-ost` is operating in multi-outcome mode).
+- `--parent <id>` — parent node ID. Required for `opportunity`, `solution`, `hypothesis`. For `outcome`: omit (a tree can have multiple Outcomes at the root).
 - Layer-specific fields (see Per-Layer Schemas below)
 
 **Plan must cover (before writing):**
@@ -325,7 +325,7 @@ Each OST file is markdown with YAML front-matter blocks per node. The format is 
 
 Do not:
 
-- Run a guided OST authoring session through this skill — that's `explore-ost`'s job. This skill is a primitive.
+- Run a guided OST authoring session through this skill — this skill is a primitive for single-node operations.
 - Skip the Plan Gate on any mutating op (`init` / `add` / `edit` / `remove`) when invoked directly. When chained from another skill, the calling skill's plan must explicitly cover the mutation.
 - Skip the confirmation step on `--op remove` — cascade-delete is destructive and the in-op confirmation is required in addition to the Plan Gate.
 - Add a node without validating its parent exists at the layer above
@@ -335,7 +335,6 @@ Do not:
 ## When to use which skill
 
 - **You want to add/edit/remove a single specific node and you know exactly what you want** → call this skill directly with `--op {add|edit|remove}`
-- **You want a guided session that asks what you want to do and offers exploratory skills at decision points** → use `/jbg:explore-ost`
 - **You want to read or audit the tree** → call this skill with `--op {read|validate}`
 - **You're processing opportunities programmatically** (e.g., chaining `signal-triage` output into OST updates) → call this skill directly with `--op add` per opportunity
 
