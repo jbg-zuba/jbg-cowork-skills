@@ -84,11 +84,11 @@ The full pattern lives in `COMMAND_DESIGN_PATTERN.md` (named for historical reas
 Most commands write artifacts to category folders in your Cowork workspace:
 
 ```
-design/          (GCDs, system maps, loop maps, live-ops strategies)
-strategy/        (competitor analyses, market research, engagement flywheels, product strategies, revenue strategies)
-discovery/       (OST files, outcomes, assumptions, signal triages, solutions, explorations, experiments)
-analytics/       (A/B tests, cohort analyses, sentiment reports, playtest analyses, interview scripts/summaries, metrics dashboards)
-execution/       (sprint plans, PRDs, prioritization reports, roadmaps, pre-mortems)
+claudedocs/design/    (GCDs, system maps, loop maps, live-ops strategies)
+claudedocs/strategy/  (competitor analyses, market research, engagement flywheels, product strategies, revenue strategies)
+claudedocs/discovery/ (OST files, outcomes, assumptions, signal triages, solutions, explorations, experiments)
+claudedocs/analytics/ (A/B tests, cohort analyses, sentiment reports, playtest analyses, interview scripts/summaries, metrics dashboards)
+claudedocs/execution/ (sprint plans, PRDs, prioritization reports, roadmaps, pre-mortems)
 ```
 
 ---
@@ -102,7 +102,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `competitor-analysis`
 **What:** Maps direct competitors and adjacent players, identifies strengths/weaknesses, surfaces differentiation opportunities.
 **Inputs:** Market or platform identifier (e.g., "couch co-op party games on Steam"), prior research if any.
-**Outputs:** `strategy/[slug]-competitor-analysis-[date].md`
+**Outputs:** `claudedocs/strategy/[slug]-competitor-analysis-[date].md`
 **Examples:**
 - *"Run a competitor analysis on family-friendly party games for Switch."* → Direct competitors + adjacent + differentiators.
 - *"Who else is making something similar to our concept?"* → Same skill, lighter-touch input.
@@ -110,7 +110,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `engagement-flywheel`
 **What:** Four-phase pipeline answering "how does this game build flywheel momentum?" — Phase 1 Customer Journey (linear stages, emotions, pains, aha moment, churn triggers), Phase 2 Growth Loops (which of viral/usage/collaboration/UGC/referral carry weight, with coefficients), Phase 3 Flywheel Momentum Synthesis (Strong/Latent/Missing verdict + leverage points), Phase 4 Cohort Validation (retention curves / feature adoption / churn patterns when data exists; measurement plan when not). Replaces the prior `customer-journey-map`, `growth-loops`, and `cohort-analysis` skills.
 **Inputs:** Game concept + slug. Optional persona (or pulled from prior `market-segment-research` run), engagement/retention data. Optional `--phase {1|2|3|4|all}` flag (default: all).
-**Outputs:** `strategy/[slug]-[date].md`
+**Outputs:** `claudedocs/strategy/[slug]-[date].md`
 **Examples:**
 - *"How does this game build flywheel momentum?"* → Full 4-phase pipeline with verdict.
 - *"Map the player journey for a new mobile party game."* → `--phase 1` (linear journey only).
@@ -120,7 +120,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `market-segment-research`
 **What:** Three-phase customer-research pipeline producing a single synthesis report — Phase 1 market framing + 3–5 candidate segments + **TAM/SAM/SOM sizing with top-down + bottom-up cross-check**, Phase 2 behavioral clusters + 2–3 narrative personas, Phase 3 beachhead pick + ICP. Replaces the prior `market-segments`, `user-personas`, `user-segmentation`, `beachhead-segment`, `ideal-customer-profile`, and `market-sizing` skills.
 **Inputs:** Game concept + slug. Optional research and market data; uses web search for sizing benchmarks when not provided; flags inferences and uses `AskUserQuestion` to refine assumptions when data is sparse. Optional `--phase {1|2|3|all}` flag (default: all).
-**Outputs:** `strategy/[slug]-[date].md`
+**Outputs:** `claudedocs/strategy/[slug]-[date].md`
 **Examples:**
 - *"Run market-segment research for our new family party game."* → Full 3-phase pipeline.
 - *"Just size the market and give me candidate segments — `market-segment-research --phase 1` for the streaming-audience concept."* → Phase 1 produces TAM/SAM/SOM + segments.
@@ -130,7 +130,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `revenue-strategy`
 **What:** Three-phase pipeline answering "how does this product capture value?" — Phase 1 Strategic Frame (revenue-focused BMC subset, OR Lean Canvas for early-stage hypothesis testing — `--canvas {bmc|lean|auto}`), Phase 2 Monetization Models (3–5 candidate revenue models with audience fit, unit economics, risks, validation experiments), Phase 3 Pricing Strategy (model selection, tier design, value metric, competitive positioning, Van Westendorp price sensitivity, A/B experiments). Replaces the prior `business-model`, `lean-canvas`, `monetization-strategy`, and `pricing-strategy` skills.
 **Inputs:** Game concept + slug. Optional canvas mode (`--canvas {bmc|lean|auto}`), prior `market-segment-research` outputs (ICP, SOM, beachhead), competitive pricing data, willingness-to-pay surveys. Optional `--phase {1|2|3|all}` flag (default: all).
-**Outputs:** `strategy/[slug]-[date].md`
+**Outputs:** `claudedocs/strategy/[slug]-[date].md`
 **Examples:**
 - *"Build the revenue strategy for our new live-service party game."* → Full 3-phase pipeline with BMC + monetization options + pricing.
 - *"BMC for our mobile party game with cosmetic shop monetization."* → `--phase 1 --canvas bmc`.
@@ -141,7 +141,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `product-strategy`
 **What:** Three-phase pipeline producing product vision, strategy, and launch readiness — Phase 1 Product Vision (3–5 inspiring/achievable/emotional candidates, recommend one), Phase 2 9-section Strategy Canvas (vision, segments, costs, value props, trade-offs, metrics, growth, capabilities, defensibility), Phase 3 Launch Readiness (strategic success criteria, go/no-go gates, rollout shape, launch hypotheses). Replaces the prior `product-vision` and `gtm-strategy` skills (gtm's product-development-relevant pieces only — marketing channels, paid acquisition, channel-specific messaging, and PR coordination are explicitly out of scope and deferred to a marketing function).
 **Inputs:** Concept + slug. Optional: prior `market-segment-research`, `revenue-strategy`, `engagement-flywheel` outputs. Optional `--phase {1|2|3|all}` flag (default: all).
-**Outputs:** `strategy/[slug]-[date].md`
+**Outputs:** `claudedocs/strategy/[slug]-[date].md`
 **Examples:**
 - *"Build the full product strategy for [project]."* → Full 3-phase pipeline.
 - *"Help me articulate the vision for [project] in a way that motivates the team."* → `--phase 1`.
@@ -161,7 +161,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `define-outcomes`
 **What:** Helps the caller frame a high-quality Outcome statement for the OST. Pulls from available sources (GCD Section 8 success metrics, product-strategy Phase 3 launch readiness, post-launch metric drift, stakeholder priorities), drafts 2–3 candidate Outcomes, applies quality checks (specific / measurable / time-bound / anchored / honest / right-scope), and recommends one. Pattern B with head-of-product, game-designer, analytics-engineer.
 **Inputs:** Project slug, scope (product / feature / flow), optional source hint.
-**Outputs:** `discovery/[slug]-outcomes-derivation-[date].md` (derivation log) + an Outcome statement ready to feed `opportunity-solution-tree --op init` or `--op add --layer outcome`.
+**Outputs:** `claudedocs/discovery/[slug]-outcomes-derivation-[date].md` (derivation log) + an Outcome statement ready to feed `opportunity-solution-tree --op init` or `--op add --layer outcome`.
 **Examples:**
 - *"What outcome should we be optimizing for this new mobile concept?"* → fresh Outcome from GCD Section 8 + product-strategy.
 - *"The current Outcome feels stale — re-frame it."* → existing Outcome refined.
@@ -172,7 +172,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `assumption-mapping`
 **What:** Two-phase pipeline that surfaces and prioritizes risky assumptions at any scope (product, feature, or UX flow). Phase 1 surfaces assumptions across 8 risk categories (Value, Usability, Viability, Feasibility, Ethics, GTM, Strategy & Objectives, Team) — the discovery preamble asks which categories apply to the stated scope. Phase 2 prioritizes via Impact × Risk matrix and seeds experiment ideas for top items. Use **pre-experience** when no real users exist yet for the scope.
 **Inputs:** Project slug, scope (`product` / `feature: [name]` / `flow: [name]`), concept-or-feature-or-flow description.
-**Outputs:** `discovery/[slug]-assumptions-[scope]-[date].md`. OST-ready (assumption-shaped Opportunities; fold via `opportunity-solution-tree --op add`).
+**Outputs:** `claudedocs/discovery/[slug]-assumptions-[scope]-[date].md`. OST-ready (assumption-shaped Opportunities; fold via `opportunity-solution-tree --op add`).
 **Examples:**
 - *"What could go wrong with this mobile party-game concept?"* → `--scope product`
 - *"Should multiplayer be queue-based or browse-based? Map the assumptions."* → `--scope feature: online-multiplayer`
@@ -181,7 +181,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `signal-triage`
 **What:** Synthesizes post-launch / mid-production signals into a thematically-organized, prioritized Opportunity backlog ready for OST. Consumes any combination of: raw feature requests, `sentiment-analysis` output, `cohort-analysis` output, raw playtest notes. Surfaces contradictions across sources rather than hiding them. Use **post-experience** when real signal data is available.
 **Inputs:** Project slug, outcome being optimized, signal sources available.
-**Outputs:** `discovery/[slug]-signal-triage-[date].md`. OST-ready (signal-shaped Opportunities).
+**Outputs:** `claudedocs/discovery/[slug]-signal-triage-[date].md`. OST-ready (signal-shaped Opportunities).
 **Examples:**
 - *"Process this month's community feedback into opportunities."*
 - *"Synthesize Steam reviews + retention cohort + Discord feature requests into a unified backlog."*
@@ -191,7 +191,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `ideate-solutions`
 **What:** Takes an Opportunity and generates 3–5 candidate Solutions across at least 2 dimensions (direct fix / system-level / sidestep / pivot / reframe), each with a hypothesis seed in XYZ form ("If we ship X, then Y population will Z"). Light fit-check per candidate (pillar / audience / system / risk). Recommends top 1–2 for downstream pressure-testing or experiment design. Pattern B with game-designer, head-of-product, creative-director.
 **Inputs:** Project slug, target Opportunity (OST node ID or statement + parent Outcome), optional constraint context.
-**Outputs:** `discovery/[slug]-solutions-[opportunity-id]-[date].md`. Candidates ready to feed `opportunity-solution-tree --op add --layer solution`.
+**Outputs:** `claudedocs/discovery/[slug]-solutions-[opportunity-id]-[date].md`. Candidates ready to feed `opportunity-solution-tree --op add --layer solution`.
 **Examples:**
 - *"Players quit after first match — what could we do?"* → 3–5 candidates with hypothesis seeds.
 - *"Brainstorm Solutions for OPP-007 from our product OST."* → reads Opportunity from tree, generates candidates.
@@ -199,7 +199,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `explore-design-idea`
 **What:** Evaluate any design idea — net-new exploration *or* iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commit produces Develop / Modify / Kill / Formalize; post-commit produces Proceed-as-planned / Scope-down / Pause-and-revisit. Embeds `brainstorm-options` mid-flow when variants are warranted. Post-commitment runs hand off into the Design ecosystem by running the relevant design skill (`brainstorm-game-concept`, `map-game-systems`, `map-game-loops`) on the affected layers.
 **Inputs:** Project slug, idea short-name, the idea itself, commitment level (asked in Phase 1).
-**Outputs:** `discovery/[slug]-explore-[short-name]-[date].md`
+**Outputs:** `claudedocs/discovery/[slug]-explore-[short-name]-[date].md`
 **Examples:**
 - *"What if we added a pet-companion system to [project]?"* → Phase 1 captures commitment as "Early idea"; emphasis on variants + fit assessment; Develop/Modify/Kill verdict.
 - *"We're pivoting from time-pressured to turn-based — map the impact."* → Phase 1 captures commitment as "Decided pending review"; emphasis on impact matrix + revision order; Proceed/Scope-down/Pause verdict.
@@ -209,7 +209,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `design-experiments`
 **What:** Designs validation experiments for Hypotheses (the 4th OST layer). Rigor is auto-determined per item: pretotype rigor (Lean Startup XYZ-hypothesis pretotypes — landing pages, Wizard of Oz, Concierge MVPs) for items with no real users yet; production rigor (A/B test design with sample size, SRM, guardrails, kill criteria) for items with real users available. A single run can mix rigor levels — useful mid-production.
 **Inputs:** Project slug, Hypotheses to validate (typically Hypothesis nodes from the OST or items from `assumption-mapping`), per-item user-availability context.
-**Outputs:** `discovery/[slug]-experiments-[date].md`. Experiment spec is referenced from Hypothesis node via `experiment_ref` field; the spec itself lives outside the OST.
+**Outputs:** `claudedocs/discovery/[slug]-experiments-[date].md`. Experiment spec is referenced from Hypothesis node via `experiment_ref` field; the spec itself lives outside the OST.
 **Examples:**
 - *"Design experiments for the seeded items from yesterday's assumption mapping."*
 - *"Build A/B specs for the top 3 Hypotheses in our product OST."*
@@ -219,7 +219,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 #### `opportunity-solution-tree`
 **What:** Tree-mechanics primitive for the OST. Provides CRUD operations: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Strict-tree only (each child has exactly one parent; cascade-delete on remove). Not exploratory — use the layer-specific skills (`define-outcomes`, `assumption-mapping`, `signal-triage`, `ideate-solutions`, `design-experiments`) for exploratory work, and this primitive for node operations.
 **Inputs:** Project slug, scope, `--op` + operation-specific parameters per layer schema.
-**Outputs:** `discovery/[slug]-ost-[scope].md` (markdown with YAML node blocks; one tree per scope; dateless filename since the tree is updated in place over months/years).
+**Outputs:** `claudedocs/discovery/[slug]-ost-[scope].md` (markdown with YAML node blocks; one tree per scope; dateless filename since the tree is updated in place over months/years).
 **Examples:**
 - *"Add this Opportunity to OPP-005's parent Outcome."* → `--op add --layer opportunity --parent OUT-001`
 - *"Remove SOL-003 and everything under it."* → `--op remove --node SOL-003` (cascade confirmed interactively).
@@ -232,21 +232,21 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `ab-test-analysis`
 **What:** Analyzes A/B test results with statistical significance, sample size validation, ship/extend/stop verdict.
 **Inputs:** Experiment data, hypothesis, target metric.
-**Outputs:** `analytics/[slug]-ab-test-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-ab-test-[date].md`
 **Examples:**
 - *"Did the new tutorial flow A/B test reach significance?"*
 
 ### `metrics-dashboard`
 **What:** Defines a product-metrics dashboard — key metrics, data sources, visualization types, alert thresholds.
 **Inputs:** Concept, success-metric goals (typically from GCD Section 8).
-**Outputs:** `analytics/[slug]-metrics-dashboard-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-metrics-dashboard-[date].md`
 **Examples:**
 - *"Spec the post-launch dashboard for the mobile title."*
 
 ### `cohort-analysis`
 **What:** Computes cohort retention curves (D1/D7/D30/D90), feature adoption trends, churn patterns, and growth-loop health metrics from real engagement data — post-launch only. Updates the `engagement-flywheel` verdict (Strong / Latent / Missing) when data warrants. Restored as its own skill (it had been folded into `engagement-flywheel` Phase 4 during an earlier consolidation; the post-launch / data-driven nature fits Data & Analytics better).
 **Inputs:** Slug + engagement data (cohort spreadsheets, retention numbers, feature usage logs, sharing/referral counts). Optional: prior `engagement-flywheel` run for explicit verdict revision.
-**Outputs:** `analytics/[slug]-cohort-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-cohort-[date].md`
 **Examples:**
 - *"Cohort analysis on Q1 acquisition retention."*
 - *"Validate the flywheel verdict for [project] now that we have 90 days of data."*
@@ -255,7 +255,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `sentiment-analysis`
 **What:** Analyzes user feedback (reviews, surveys, social) for sentiment patterns, JTBD signals, satisfaction themes.
 **Inputs:** Raw feedback data, time period.
-**Outputs:** `analytics/[slug]-sentiment-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-sentiment-[date].md`
 **Examples:**
 - *"Analyze the last 30 days of Steam reviews for [title]."*
 - *"What's the sentiment pattern in our Discord feedback this season?"*
@@ -263,7 +263,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `analyze-playtest`
 **What:** Structures playtest observations using said-vs-did-vs-meant translation, system-grouped findings, role-owned action list. Qualitative-data synthesizer — the playtest analog to `cohort-analysis` (quantitative) and the playtest peer of `sentiment-analysis` / `summarize-interview` (other qualitative synthesizers). Embeds `detect-cognitive-bias` to scan team interpretations. Supports `--express`. Output is consumed downstream by `signal-triage` (Discovery) for OST-ready opportunity surfacing; for Blocker findings warranting design changes, hand off to `explore-design-idea` at high commitment level.
 **Inputs:** Project slug, playtest context (build, sessions, audience, focus, format), raw playtest data.
-**Outputs:** `analytics/[slug]-playtest-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-playtest-[date].md`
 **Examples:**
 - *"Process the findings from yesterday's playtest."*
 - *"What did the family playtest tell us about onboarding?"*
@@ -271,14 +271,14 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `interview-script`
 **What:** Creates a structured customer-interview script with JTBD probing, warm-up, core, wrap-up. Follows The Mom Test (no leading questions, no pitching, focus on past behavior). Qualitative-research instrument that feeds Discovery (the OST) via downstream synthesis.
 **Inputs:** Research goal, target persona.
-**Outputs:** `analytics/[slug]-interview-script-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-interview-script-[date].md`
 **Examples:**
 - *"Build an interview script for talking to streamers about co-op games."*
 
 ### `summarize-interview`
 **What:** Structures an interview transcript into JTBD-tagged summary with satisfaction signals and action items. Qualitative-research synthesis — output typically lands in Discovery's OST as new opportunities or evidence on existing ones.
 **Inputs:** Interview transcript or notes.
-**Outputs:** `analytics/[slug]-interview-summary-[date].md`
+**Outputs:** `claudedocs/analytics/[slug]-interview-summary-[date].md`
 **Examples:**
 - *"Summarize this interview from the family playtest."*
 
@@ -294,7 +294,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 *Bridge — exploratory activity that produces the foundational Design artifact (the GCD).*
 **What:** Guides authoring of a Game Concept Document (GCD) through 8 sections: Premise, Player Fantasy, Genre/Market, Pillars, Audience, Tone, Monetization, Success Metrics.
 **Inputs:** Project slug (kebab-case), working title, premise.
-**Outputs:** `design/[slug]-concept.md`
+**Outputs:** `claudedocs/design/[slug]-concept.md`
 **Examples:**
 - *"I have an idea for a new family party game. Help me write the concept doc."*
 - *"Walk me through a GCD for [working title]."*
@@ -303,7 +303,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 *Bridge — exploratory mapping that produces a Design-canonical artifact (the system map).*
 **What:** Decomposes a GCD into pillar systems + supporting systems + dependency graph (Mermaid) + risk-flagged design order. Sibling to `map-game-loops` — systems are nouns (implementation substrate); loops are verbs + time (player behavior).
 **Inputs:** Project slug (must reference an existing GCD or capture premise inline).
-**Outputs:** `design/[slug]-system-map.md`
+**Outputs:** `claudedocs/design/[slug]-system-map.md`
 **Examples:**
 - *"Map the systems for [project]."*
 - *"What should we design first?"* → Skill builds the dependency graph and ranks design order.
@@ -312,7 +312,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 *Bridge — exploratory mapping that produces a Design-canonical artifact (the loop map).*
 **What:** Decomposes a game into its behavioral loop structure: **Core Loop** (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer* — verbs must pass the player-performs / present-tense / removing-breaks-pillar test), **Micro-loops** (5-step cyclical decomposition per verb: Trigger → Action → Result → Evaluation → Return), and **Macro-loops** (session, progression, lifecycle wrappers). Closes with a 6-item integrity check (Return Path / Upward Feed / Reward Schedule Fit / Session Exit / Loop Decay / Pillar Coverage), prioritized as Structural / Risk / Watch. The standalone `--phase check` runs the integrity check against an existing loop map — useful as a recurring design-review tool. Sibling to `map-game-systems`.
 **Inputs:** Project slug, scope (`product` / `feature: [name]` / `flow: [name]`), GCD reference. Optional: existing system map (cross-referenced during integrity check).
-**Outputs:** `design/[slug]-loops-[scope].md`
+**Outputs:** `claudedocs/design/[slug]-loops-[scope].md`
 **Examples:**
 - *"What's the core loop of [project]? Are there 2 verbs or 3?"* → `--phase core`
 - *"Map the loops for the new mobile party game from end to end."* → full pipeline
@@ -322,7 +322,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `design-live-ops`
 **What:** Strategic live-service plan — cadence, seasonal structure, retention loops (daily/weekly/seasonal), monetization rhythm, content production load, risks (hamster wheel, treadmill).
 **Inputs:** Project slug, GCD with live-service monetization, team capacity context.
-**Outputs:** `design/[slug]-live-ops-strategy.md`
+**Outputs:** `claudedocs/design/[slug]-live-ops-strategy.md`
 **Examples:**
 - *"Design the live-ops strategy for [project]."*
 - *"Plan the seasonal cadence for our live-service game."*
@@ -355,7 +355,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `prioritize-features`
 **What:** Scores and ranks a backlog of candidate items (features, opportunities, ideas) using a selected prioritization framework. Defaults to Jackbox's design-tier **4-axis** (Player Value × Strategic Fit × Design Complexity × Risk). Supports `--framework {4-axis|opportunity-score|ICE|RICE}` to swap rubrics; documents 5 additional reference frameworks (Kano, MoSCoW, Eisenhower, Impact vs Effort, Risk vs Reward, Weighted Decision Matrix) for manual application. Absorbs the prior `prioritization-frameworks` reference doc — one active skill instead of two.
 **Inputs:** Project slug, backlog (5+ items), optional `--framework`, constraint context, framework-specific data (e.g., survey results for Opportunity Score).
-**Outputs:** `execution/[slug]-priorities-[date].md` (template adapts to the framework's axes).
+**Outputs:** `claudedocs/execution/[slug]-priorities-[date].md` (template adapts to the framework's axes).
 **Examples:**
 - *"Rank these 12 features for our next milestone."* → defaults to 4-axis.
 - *"Apply RICE to our live-ops content backlog."* → `--framework RICE`.
@@ -365,7 +365,7 @@ Each command produces a specific artifact through a guided conversation. Chain c
 ### `plan-sprint`
 **What:** Plans a sprint in two modes: **design** (default — design-tier work, capacity-aware allocation, 70–80% cap) or **implementation** (engineering execution, phased plan, per-task acceptance criteria, risk register). Sits in Execution because the activity is *running the project on a cadence* regardless of which tier the sprint plans.
 **Inputs:** Mode (`design` or `implementation`), project slug, sprint number, duration, capacity.
-**Outputs:** Design → `execution/[slug]-sprint-NN.md`; Implementation → `[slug]-sprint-NN-impl.md`
+**Outputs:** Design → `claudedocs/execution/[slug]-sprint-NN.md`; Implementation → `[slug]-sprint-NN-impl.md`
 **Examples:**
 - *"Plan our next design sprint."* → Design mode.
 - *"Translate this PRD into an engineering sprint plan."* → Implementation mode.

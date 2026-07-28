@@ -1,5 +1,5 @@
 ---
-description: "Three-phase exploratory pipeline producing product vision, strategy, and launch readiness — Phase 1 Product Vision (3–5 inspiring/achievable/emotional candidates, recommend one), Phase 2 9-section Strategy Canvas (vision, segments, costs, value props, trade-offs, key metrics, growth, capabilities, defensibility), Phase 3 Launch Readiness (success criteria, go/no-go gates, rollout shape, launch hypotheses). Socratic, research-grounded, depth-tunable: discovery preambles, web-search grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. Replaces product-vision and gtm-strategy (product-development-relevant pieces only — marketing channels, channel-specific messaging, paid acquisition, PR coordination explicitly out of scope, deferred to a marketing function). Use when defining a product vision, building a product strategy, generating a Product Strategy Canvas, defining what launching successfully looks like, deciding on phased vs full rollout, or aligning a team on product direction. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `strategy/[slug]-[date].md`."
+description: "Three-phase exploratory pipeline producing product vision, strategy, and launch readiness — Phase 1 Product Vision (3–5 inspiring/achievable/emotional candidates, recommend one), Phase 2 9-section Strategy Canvas (vision, segments, costs, value props, trade-offs, key metrics, growth, capabilities, defensibility), Phase 3 Launch Readiness (success criteria, go/no-go gates, rollout shape, launch hypotheses). Socratic, research-grounded, depth-tunable: discovery preambles, web-search grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. Replaces product-vision and gtm-strategy (product-development-relevant pieces only — marketing channels, channel-specific messaging, paid acquisition, PR coordination explicitly out of scope, deferred to a marketing function). Use when defining a product vision, building a product strategy, generating a Product Strategy Canvas, defining what launching successfully looks like, deciding on phased vs full rollout, or aligning a team on product direction. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy/[slug]-[date].md`."
 ---
 
 # Product Strategy
@@ -153,7 +153,7 @@ Product Strategy for [slug]:
 - [ ] Phase 2: Strategy Canvas
 - [ ] Phase 3: Launch Readiness
 - [ ] Final collaborative review
-- [ ] Synthesis report written to strategy/[slug]-[YYYY-MM-DD].md
+- [ ] Synthesis report written to claudedocs/strategy/[slug]-[YYYY-MM-DD].md
 ```
 
 ### Phase 1 — Product Vision
@@ -231,7 +231,7 @@ Product Strategy for [slug]:
 
 ## Synthesis report
 
-Single deliverable at `strategy/[slug]-[YYYY-MM-DD].md`.
+Single deliverable at `claudedocs/strategy/[slug]-[YYYY-MM-DD].md`.
 
 **Final collaborative review (normal+).** Before writing the file, summarize load-bearing claims and ask: "Ready to lock this, or revise?"
 

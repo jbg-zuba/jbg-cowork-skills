@@ -1,5 +1,5 @@
 ---
-description: "Helps the caller frame a high-quality Outcome statement for the OST — the top layer of the Opportunity Solution Tree. Pulls from available sources (GCD Section 8 success metrics, product-strategy Phase 3 launch readiness, post-launch metric drift, stakeholder priorities) to produce 2–3 candidate Outcome statements, applies quality checks (specific / measurable / time-bound / tied to player fantasy or business goal), and recommends one. Every phase requires `ExitPlanMode` approval before work begins. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op init` or `--op add --layer outcome`). Use when starting a new OST scope, when an existing Outcome feels vague or stale, at phase transitions (concept → MVP → launch → post-launch), or when post-launch metric drift demands a re-framed Outcome. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs a derivation log to discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md for traceability."
+description: "Helps the caller frame a high-quality Outcome statement for the OST — the top layer of the Opportunity Solution Tree. Pulls from available sources (GCD Section 8 success metrics, product-strategy Phase 3 launch readiness, post-launch metric drift, stakeholder priorities) to produce 2–3 candidate Outcome statements, applies quality checks (specific / measurable / time-bound / tied to player fantasy or business goal), and recommends one. Every phase requires `ExitPlanMode` approval before work begins. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op init` or `--op add --layer outcome`). Use when starting a new OST scope, when an existing Outcome feels vague or stale, at phase transitions (concept → MVP → launch → post-launch), or when post-launch metric drift demands a re-framed Outcome. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs a derivation log to claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md for traceability."
 ---
 
 # Defining an Outcome
@@ -104,7 +104,7 @@ If refining an existing Outcome, also ask:
 - **Current metrics state** (cohort-analysis / sentiment-analysis if post-launch) — what's the actual metric drift telling us we should be optimizing?
 - **Stakeholder priorities** — what has leadership / publisher / partner asked the team to move?
 
-If a source isn't available, flag explicitly: "No GCD found at `design/[slug]-concept.md`; skipping that source."
+If a source isn't available, flag explicitly: "No GCD found at `claudedocs/design/[slug]-concept.md`; skipping that source."
 
 **Refinement (normal+):** "Which source is the team over-weighting because it tells them what they already want to hear?"
 
@@ -162,7 +162,7 @@ Document failures explicitly. If a candidate fails ≥2 checks, recommend killin
 - What kinds of Opportunities the chosen Outcome should drive (sets reader expectations for the OST below it)
 - Open questions to flag (e.g., telemetry assumed but not confirmed)
 - Hand-off targets (`opportunity-solution-tree --op init` / `--op add --layer outcome`)
-- File path confirmation for `discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`
+- File path confirmation for `claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`
 - **Default lens:** `council-kahneman` on the chosen recommendation — is this winning because the evidence supports it, or because it's the one the team already preferred?
 
 **Work (after approval):**
@@ -175,7 +175,7 @@ Document failures explicitly. If a candidate fails ≥2 checks, recommend killin
 
 Ask the caller: "Lock this Outcome and write the derivation log? Or revise?"
 
-*Write the derivation log.* Output file: `discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`. The log captures:
+*Write the derivation log.* Output file: `claudedocs/discovery/[slug]-outcomes-derivation-[YYYY-MM-DD].md`. The log captures:
 - Context (what prompted this run)
 - All candidate Outcomes considered
 - Quality-check results per candidate

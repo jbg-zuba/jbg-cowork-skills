@@ -333,7 +333,7 @@ Meta-skill orchestrators (`run-pre-build-validation`, `run-post-launch-feedback-
 
 `analyze-design-change` was retired; its capabilities (impact matrix, revision order, new decisions surfaced) folded into `explore-design-idea`. The merged skill auto-calibrates phase depth based on a `commitment level` input (early idea / leaning toward / decided pending review / executing) — pre-commit runs emphasize variant generation and fit assessment (the original `explore-design-idea` behavior); post-commit runs emphasize impact tracing (the original `analyze-design-change` behavior). Recommendation framing also calibrates: Develop / Modify / Kill / Formalize at pre-commit; Proceed-as-planned / Scope-down / Pause-and-revisit at post-commit.
 
-Output destination changed: `game-design/explorations/[slug]-explore-[short-name]-[date].md` and `game-design/change-analyses/[slug]-change-[date].md` consolidated into `discovery/[slug]-[short-name]-[date].md`.
+Output destination changed: `game-design/explorations/[slug]-explore-[short-name]-[date].md` and `game-design/change-analyses/[slug]-change-[date].md` consolidated into `claudedocs/discovery/[slug]-[short-name]-[date].md`.
 
 Meta-skill orchestrators rewired: `integrate-design-change` and `process-playtest-findings` now invoke `explore-design-idea` with `commitment level: Decided pending review` instead of calling the deleted `analyze-design-change`. Cosmetic After-completion references in sibling skills (`analyze-playtest`, `prioritize-features`, `run-post-launch-feedback-cycle`, `plan-sprint`) updated similarly.
 

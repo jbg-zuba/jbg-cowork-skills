@@ -1,5 +1,5 @@
 ---
-description: "Takes an Opportunity from the OST and generates 3–5 candidate Solutions, each with a hypothesis seed (XYZ form: 'If we ship X, then Y population will Z'). Forces divergence across at least 2 dimensions (e.g., direct fix / system-level fix / sidestep) so the team isn't anchored on the first idea. Light fit-check against GCD pillars, audience, and existing systems; recommends top 1–2 candidates for further pressure-testing via `explore-design-idea` or experiment design via `design-experiments`. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op add --layer solution` per chosen candidate). Use when an Opportunity is in the OST and the team needs candidate Solutions to consider — *before* committing to one. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md."
+description: "Takes an Opportunity from the OST and generates 3–5 candidate Solutions, each with a hypothesis seed (XYZ form: 'If we ship X, then Y population will Z'). Forces divergence across at least 2 dimensions (e.g., direct fix / system-level fix / sidestep) so the team isn't anchored on the first idea. Light fit-check against GCD pillars, audience, and existing systems; recommends top 1–2 candidates for further pressure-testing via `explore-design-idea` or experiment design via `design-experiments`. Output is ready to hand to the OST mechanics skill (`opportunity-solution-tree --op add --layer solution` per chosen candidate). Use when an Opportunity is in the OST and the team needs candidate Solutions to consider — *before* committing to one. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md."
 ---
 
 # Ideating Solutions for an Opportunity
@@ -169,7 +169,7 @@ Recommend a hand-off path per candidate:
 
 ### Phase 3: Output
 
-**Objective:** Write the candidate-solutions file to `discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md`.
+**Objective:** Write the candidate-solutions file to `claudedocs/discovery/[slug]-solutions-[opportunity-id]-[YYYY-MM-DD].md`.
 
 **Plan must cover:**
 - Final candidate set + recommended top 1–2 from Phase 2

@@ -1,5 +1,5 @@
 ---
-description: "Two-phase pipeline for surfacing and prioritizing risky assumptions at any scope (whole product, feature, or UX flow) — Phase 1 surfaces assumptions across 8 risk categories (Value, Usability, Viability, Feasibility, Ethics, GTM, Strategy & Objectives, Team) with the discovery preamble asking which categories apply to the stated scope, Phase 2 prioritizes via Impact × Risk matrix and seeds 1–2 experiment ideas for top items. Output is an OST-ready opportunity backlog (assumption-shaped opportunities) that feeds the persistent `opportunity-solution-tree`. Replaces the prior `identify-assumptions-new` and `prioritize-assumptions` skills, expanded to be scope-neutral (works for product validation, feature-level bets, and UX flow design). Use when validating a new concept, vetting a feature-level bet (e.g., 'should multiplayer be queue-based or browse-based?'), stress-testing a UX flow, or refreshing OST opportunities with assumption-shaped inputs. Every phase requires `ExitPlanMode` approval before work begins. Supports `--phase {1|2|all}` (default: all). Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `discovery/[slug]-assumptions-[scope]-[YYYY-MM-DD].md`."
+description: "Two-phase pipeline for surfacing and prioritizing risky assumptions at any scope (whole product, feature, or UX flow) — Phase 1 surfaces assumptions across 8 risk categories (Value, Usability, Viability, Feasibility, Ethics, GTM, Strategy & Objectives, Team) with the discovery preamble asking which categories apply to the stated scope, Phase 2 prioritizes via Impact × Risk matrix and seeds 1–2 experiment ideas for top items. Output is an OST-ready opportunity backlog (assumption-shaped opportunities) that feeds the persistent `opportunity-solution-tree`. Replaces the prior `identify-assumptions-new` and `prioritize-assumptions` skills, expanded to be scope-neutral (works for product validation, feature-level bets, and UX flow design). Use when validating a new concept, vetting a feature-level bet (e.g., 'should multiplayer be queue-based or browse-based?'), stress-testing a UX flow, or refreshing OST opportunities with assumption-shaped inputs. Every phase requires `ExitPlanMode` approval before work begins. Supports `--phase {1|2|all}` (default: all). Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/discovery/[slug]-assumptions-[scope]-[YYYY-MM-DD].md`."
 ---
 
 # Assumption Mapping
@@ -210,7 +210,7 @@ When logging usage, suffix the log line with `depth=[fast|normal|deep] phase=[N|
 
 ## Output file format
 
-Write to `discovery/[slug]-assumptions-[scope]-[YYYY-MM-DD].md` (where `[scope]` is `product`, `feature-[name]`, or `flow-[name]`):
+Write to `claudedocs/discovery/[slug]-assumptions-[scope]-[YYYY-MM-DD].md` (where `[scope]` is `product`, `feature-[name]`, or `flow-[name]`):
 
 ````markdown
 # Assumption Map — [Slug] / [Scope]

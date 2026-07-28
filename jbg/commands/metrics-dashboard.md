@@ -1,5 +1,5 @@
 ---
-description: "Define and design a product metrics dashboard with key metrics, data sources, visualization types, and alert thresholds. Use when creating a metrics dashboard, defining KPIs, setting up product analytics, or building a data monitoring plan. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `analytics/[slug]-metrics-dashboard-[YYYY-MM-DD].md`."
+description: "Define and design a product metrics dashboard with key metrics, data sources, visualization types, and alert thresholds. Use when creating a metrics dashboard, defining KPIs, setting up product analytics, or building a data monitoring plan. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analytics/[slug]-metrics-dashboard-[YYYY-MM-DD].md`."
 ---
 
 ## Product Metrics Dashboard
@@ -98,7 +98,7 @@ If the user's response materially changes your knowns or assumptions, resubmit `
 - Review cadence per metric tier (daily ops, weekly inputs, monthly North Star + business, quarterly strategic)
 - Alert mechanics — thresholds that trigger investigation, owners, channels, response time
 - Tool recommendation criteria (Amplitude / Mixpanel / PostHog vs Looker / Metabase / Mode vs Datadog / Grafana)
-- Output path: `analytics/[slug]-metrics-dashboard-[YYYY-MM-DD].md`
+- Output path: `claudedocs/analytics/[slug]-metrics-dashboard-[YYYY-MM-DD].md`
 - **Default lens:** `council-meadows` on alert thresholds — "Aggressive thresholds cause alarm fatigue; loose thresholds hide problems. What behavior does each alert threshold incentivize?"
 
 **Work (after approval):**

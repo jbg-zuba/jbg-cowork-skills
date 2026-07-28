@@ -1,5 +1,5 @@
 ---
-description: "Analyze user feedback data to identify segments with sentiment scores, JTBD, and product satisfaction insights. Use when analyzing user feedback at scale, running sentiment analysis on reviews or surveys, or identifying satisfaction patterns. Every phase requires `ExitPlanMode` approval before work begins. Outputs to `analytics/[slug]-sentiment-[YYYY-MM-DD].md`."
+description: "Analyze user feedback data to identify segments with sentiment scores, JTBD, and product satisfaction insights. Use when analyzing user feedback at scale, running sentiment analysis on reviews or surveys, or identifying satisfaction patterns. Every phase requires `ExitPlanMode` approval before work begins. Outputs to `claudedocs/analytics/[slug]-sentiment-[YYYY-MM-DD].md`."
 ---
 
 # Sentiment Analysis

@@ -1,5 +1,5 @@
 ---
-description: "Evaluate any design idea — net-new exploration or iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commitment produces Develop / Modify / Kill / Formalize; post-commitment produces Proceed-as-planned / Scope-down / Pause-and-revisit. Replaces the prior `analyze-design-change` skill, which handled only the post-commitment case as a separate workflow. Use whenever you have a design idea (new feature, mechanic, system, or modification of any existing design) and want a structured artifact that captures fit, system / loop touch, balance / risk, impact, and a defensible recommendation. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill invokes `council-rams` mid-flow when variants are warranted; `--depth` controls how aggressively the recommendation is stress-tested against motivated reasoning. Outputs to `discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`."
+description: "Evaluate any design idea — net-new exploration or iteration on an existing design — through structured pressure-testing. The skill auto-calibrates phase depth based on **commitment level** (early idea / leaning toward / decided pending review / executing): early-stage runs emphasize variant generation and fit assessment; late-stage runs emphasize impact tracing across affected design docs (impact matrix, revision order, new decisions forced). Single unified workflow with 4 phases: Capture → Variants → Fit + Impact → Recommendation. Recommendation framing also calibrates: pre-commitment produces Develop / Modify / Kill / Formalize; post-commitment produces Proceed-as-planned / Scope-down / Pause-and-revisit. Replaces the prior `analyze-design-change` skill, which handled only the post-commitment case as a separate workflow. Use whenever you have a design idea (new feature, mechanic, system, or modification of any existing design) and want a structured artifact that captures fit, system / loop touch, balance / risk, impact, and a defensible recommendation. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The skill invokes `council-rams` mid-flow when variants are warranted; `--depth` controls how aggressively the recommendation is stress-tested against motivated reasoning. Outputs to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`."
 ---
 
 # Exploring a Design Idea
@@ -40,9 +40,9 @@ Do not use for:
 
 1. **Project slug** — required; must reference an existing GCD.
 2. **Idea short-name** — kebab-case, used in filename (e.g., `pet-companions`, `queue-vs-browse-multiplayer`, `f2p-pivot`).
-3. **GCD reference** — read `design/[slug]-concept.md` to ground the exploration.
-4. **System map reference** (optional) — read `design/[slug]-system-map.md` if it exists.
-5. **Loop map reference** (optional) — read `design/[slug]-loops-product.md` if it exists. The loop map sharpens System / Loop Touch in Phase 3.
+3. **GCD reference** — read `claudedocs/design/[slug]-concept.md` to ground the exploration.
+4. **System map reference** (optional) — read `claudedocs/design/[slug]-system-map.md` if it exists.
+5. **Loop map reference** (optional) — read `claudedocs/design/[slug]-loops-product.md` if it exists. The loop map sharpens System / Loop Touch in Phase 3.
 6. **Brief and DDR references** (optional) — for high-commitment cases, read all briefs and DDRs for the slug to surface impact across the design corpus.
 
 ## Methodology
@@ -340,9 +340,9 @@ If commitment is mixed (e.g., "we want some version of this but haven't picked w
 
 ## Output file format
 
-Write to `discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`.
+Write to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`.
 
-Confirm before writing: *"May I write this to `discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`?"*
+Confirm before writing: *"May I write this to `claudedocs/discovery/[slug]-explore-[short-name]-[YYYY-MM-DD].md`?"*
 
 ````markdown
 # Design Idea Exploration: [Idea name in human form]

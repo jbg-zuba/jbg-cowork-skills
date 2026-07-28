@@ -1,5 +1,5 @@
 ---
-description: "Compute cohort retention curves (D1/D7/D30/D90), feature adoption trends, churn patterns, and growth-loop health metrics from real engagement data — post-launch only. Updates the engagement-flywheel verdict (Strong / Latent / Missing) when data warrants. Requires `ExitPlanMode` approval before any computation or verdict work. Socratic, depth-tunable: discovery preambles on cohort cuts and interpretation, research grounding on benchmarks, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Use when analyzing retention by cohort, studying feature adoption over time, investigating churn patterns, validating loop coefficients with real data, or revisiting a flywheel verdict from a prior `engagement-flywheel` run. Supports `--depth {fast|normal|deep}` (default: normal). Outputs to `analytics/[slug]-cohort-[YYYY-MM-DD].md`."
+description: "Compute cohort retention curves (D1/D7/D30/D90), feature adoption trends, churn patterns, and growth-loop health metrics from real engagement data — post-launch only. Updates the engagement-flywheel verdict (Strong / Latent / Missing) when data warrants. Requires `ExitPlanMode` approval before any computation or verdict work. Socratic, depth-tunable: discovery preambles on cohort cuts and interpretation, research grounding on benchmarks, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Use when analyzing retention by cohort, studying feature adoption over time, investigating churn patterns, validating loop coefficients with real data, or revisiting a flywheel verdict from a prior `engagement-flywheel` run. Supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/analytics/[slug]-cohort-[YYYY-MM-DD].md`."
 ---
 
 # Cohort Analysis
@@ -149,7 +149,7 @@ Cohort Analysis for [slug]:
 - [ ] Loop health metrics computed
 - [ ] Verdict update (if prior verdict exists)
 - [ ] Final collaborative review
-- [ ] Report written to analytics/[slug]-cohort-[YYYY-MM-DD].md
+- [ ] Report written to claudedocs/analytics/[slug]-cohort-[YYYY-MM-DD].md
 ```
 
 ### Phase 1: Compute, Interpret & Update Verdict
@@ -197,7 +197,7 @@ Apply the thinking lenses called out in the plan (`council-socrates` / `council-
 
 ## Synthesis report
 
-Single deliverable at `analytics/[slug]-cohort-[YYYY-MM-DD].md`. Use today's date.
+Single deliverable at `claudedocs/analytics/[slug]-cohort-[YYYY-MM-DD].md`. Use today's date.
 
 **Final collaborative review (normal+).** Before writing the file, summarize the verdict shift and load-bearing data points. Ask: "Ready to lock this, or revise?"
 

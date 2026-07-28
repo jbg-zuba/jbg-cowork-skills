@@ -1,5 +1,5 @@
 ---
-description: "Three-phase exploratory pipeline answering 'how does this game build flywheel momentum?' — Customer Journey (linear stages, emotions, pains, aha moment, churn triggers), Growth Loops (which of viral/usage/collaboration/UGC/referral carry weight, with estimated coefficients), Flywheel Momentum Synthesis (where the journey hands off to loops, leverage points, Strong/Latent/Missing verdict). Pre-launch / inferential / design-time work, Socratic and depth-tunable: discovery preambles, research grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. **For post-launch validation with real engagement data — retention curves, feature adoption, churn patterns, loop-coefficient measurement, verdict revision — use `cohort-analysis` (Data & Analytics).** Replaces customer-journey-map and growth-loops. Use when mapping a player journey, designing growth mechanisms, or assessing whether engagement compounds. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `strategy/[slug]-[date].md`."
+description: "Three-phase exploratory pipeline answering 'how does this game build flywheel momentum?' — Customer Journey (linear stages, emotions, pains, aha moment, churn triggers), Growth Loops (which of viral/usage/collaboration/UGC/referral carry weight, with estimated coefficients), Flywheel Momentum Synthesis (where the journey hands off to loops, leverage points, Strong/Latent/Missing verdict). Pre-launch / inferential / design-time work, Socratic and depth-tunable: discovery preambles, research grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. **For post-launch validation with real engagement data — retention curves, feature adoption, churn patterns, loop-coefficient measurement, verdict revision — use `cohort-analysis` (Data & Analytics).** Replaces customer-journey-map and growth-loops. Use when mapping a player journey, designing growth mechanisms, or assessing whether engagement compounds. Supports `--phase {1|2|3|all}` (default: all) and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy/[slug]-[date].md`."
 ---
 
 # Engagement Flywheel
@@ -153,7 +153,7 @@ Engagement Flywheel for [slug]:
 - [ ] Phase 2: Growth Loops
 - [ ] Phase 3: Flywheel Momentum Synthesis
 - [ ] Final collaborative review
-- [ ] Synthesis report written to strategy/[slug]-[YYYY-MM-DD].md
+- [ ] Synthesis report written to claudedocs/strategy/[slug]-[YYYY-MM-DD].md
 ```
 
 ### Phase 1 — Customer Journey
@@ -217,7 +217,7 @@ Engagement Flywheel for [slug]:
 
 ## Synthesis report
 
-Single deliverable at `strategy/[slug]-[YYYY-MM-DD].md`.
+Single deliverable at `claudedocs/strategy/[slug]-[YYYY-MM-DD].md`.
 
 **Final collaborative review (normal+).** Before writing the file, summarize load-bearing claims and ask: "Ready to lock this, or revise?"
 

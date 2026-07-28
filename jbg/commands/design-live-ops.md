@@ -1,5 +1,5 @@
 ---
-description: "Designs the **operational layer** of a live-service strategy: content cadence, seasonal structure, monetization rhythm, and content production load. Consumes the **gameplay macro-loop structure** (daily / weekly / seasonal / lifecycle) from `map-game-loops` rather than re-deriving it — this skill is the post-launch operational plan that runs *on top of* the loop map's macro-loop layer, adding production-cost annotation, monetization touchpoints, ethics flags, and risk surfacing per loop level. The gameplay-loop work itself (Return drivers, Reward Schedule Fit, Pillar Coverage) lives in `map-game-loops`; this skill should be invoked by the `live-ops-designer` agent after `map-game-loops` has been run with the live-ops lens. Operates from the GCD's monetization and success metrics sections plus the macro-loop output of `map-game-loops`; does not design individual events, mechanics, or content. Every phase requires `ExitPlanMode` approval before work begins. Use when the user asks to plan live ops, design a season, structure cadence, or build a content roadmap. Outputs a strategy document to design/[slug]-live-ops-strategy.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
+description: "Designs the **operational layer** of a live-service strategy: content cadence, seasonal structure, monetization rhythm, and content production load. Consumes the **gameplay macro-loop structure** (daily / weekly / seasonal / lifecycle) from `map-game-loops` rather than re-deriving it — this skill is the post-launch operational plan that runs *on top of* the loop map's macro-loop layer, adding production-cost annotation, monetization touchpoints, ethics flags, and risk surfacing per loop level. The gameplay-loop work itself (Return drivers, Reward Schedule Fit, Pillar Coverage) lives in `map-game-loops`; this skill should be invoked by the `live-ops-designer` agent after `map-game-loops` has been run with the live-ops lens. Operates from the GCD's monetization and success metrics sections plus the macro-loop output of `map-game-loops`; does not design individual events, mechanics, or content. Every phase requires `ExitPlanMode` approval before work begins. Use when the user asks to plan live ops, design a season, structure cadence, or build a content roadmap. Outputs a strategy document to claudedocs/design/[slug]-live-ops-strategy.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal)."
 ---
 
 # Designing Live-Ops Strategy
@@ -28,7 +28,7 @@ Do not use for:
 ## Required input
 
 1. **Project slug** — required.
-2. **GCD reference** — read `design/[slug]-concept.md`. Sections 7 (Monetization) and 8 (Success Metrics) are mandatory inputs. If the GCD's monetization is not live-service, ask the user whether to proceed (perhaps they're planning a pivot) or stop here.
+2. **GCD reference** — read `claudedocs/design/[slug]-concept.md`. Sections 7 (Monetization) and 8 (Success Metrics) are mandatory inputs. If the GCD's monetization is not live-service, ask the user whether to proceed (perhaps they're planning a pivot) or stop here.
 3. **Team / production reality** — confirm with user:
    - Approximate content production capacity (artists, designers, narrative)
    - Existing post-launch commitments (years of content planned, publisher requirements)
@@ -151,7 +151,7 @@ Adjust shape based on the player fantasy. A contemplative game shouldn't have hy
 **Objective:** Annotate the existing macro-loop structure from `map-game-loops` with the operational concerns live-ops owns — without redesigning the loops themselves.
 
 **Plan must cover:**
-- Whether `design/[slug]-loops-product.md` exists. **If not, stop and recommend running `map-game-loops` first.** A live-ops plan without a loop map is operating on guesses.
+- Whether `claudedocs/design/[slug]-loops-product.md` exists. **If not, stop and recommend running `map-game-loops` first.** A live-ops plan without a loop map is operating on guesses.
 - The macro-loop levels (Session / Progression / Lifecycle + any daily/weekly/seasonal sub-tier hooks) to be annotated
 - Any Loop Decay Risks flagged by `map-game-loops` that the operational layer must answer
 - Annotation dimensions per loop: operational hook, production cost (S/M/L team-weeks), monetization touchpoint, ethics flag (absence-punishment), failure mode, player-fantasy connection
@@ -161,7 +161,7 @@ Adjust shape based on the player fantasy. A contemplative game shouldn't have hy
 
 This step **does not redesign the loops** — that work lives in `map-game-loops`. Instead, this step takes the existing macro-loop structure (Session / Progression / Lifecycle, plus any sub-tier daily/weekly/seasonal hooks) and annotates each layer with the operational concerns live-ops owns.
 
-**If `design/[slug]-loops-product.md` does not exist:** stop and recommend running `map-game-loops` first (with the `live-ops-designer` agent active for the live-ops lens). A live-ops plan without a loop map is operating on guesses about what brings players back.
+**If `claudedocs/design/[slug]-loops-product.md` does not exist:** stop and recommend running `map-game-loops` first (with the `live-ops-designer` agent active for the live-ops lens). A live-ops plan without a loop map is operating on guesses about what brings players back.
 
 **If the loop map exists:** read the Macro-Loops section. For each macro-loop level (and any explicit daily / weekly / seasonal hooks the team identified within the session/progression layers), capture:
 
@@ -235,7 +235,7 @@ Surface gaps as risks. A 12-week season requiring 6 weeks of art production is u
 
 ## Output file format
 
-Write to `design/[slug]-live-ops-strategy.md`:
+Write to `claudedocs/design/[slug]-live-ops-strategy.md`:
 
 ```markdown
 # Live-Ops Strategy — [Working Title]
@@ -269,7 +269,7 @@ Week 6: [Phase] — [what happens]
 
 ## Operational Layer over Macro-Loops
 
-**Loop map reference:** `design/[slug]-loops-product.md`
+**Loop map reference:** `claudedocs/design/[slug]-loops-product.md`
 
 For each macro-loop level identified in the loop map (and any sub-tier daily / weekly / seasonal hooks the team has within the session and progression layers), annotate the operational concerns:
 
@@ -314,7 +314,7 @@ For each macro-loop level identified in the loop map (and any sub-tier daily / w
 [Pull GCD Section 8 metrics. For each, name how this live-ops strategy moves it.]
 ```
 
-Confirm: "May I write this to `design/[slug]-live-ops-strategy.md`?"
+Confirm: "May I write this to `claudedocs/design/[slug]-live-ops-strategy.md`?"
 
 ## Output metadata to append
 

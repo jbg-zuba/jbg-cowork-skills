@@ -1,5 +1,5 @@
 ---
-description: "Three-phase exploratory pipeline answering 'how does this product capture value?' — Phase 1 Strategic Frame (revenue-focused BMC subset OR Lean Canvas — `--canvas {bmc|lean|auto}`), Phase 2 Monetization Models (3–5 candidates with audience fit, unit economics, risks), Phase 3 Pricing Strategy (model selection, tier design, value metric, Van Westendorp price sensitivity). Socratic, research-grounded, depth-tunable: discovery preambles, web-search grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. Replaces business-model, lean-canvas, monetization-strategy, and pricing-strategy. Use when designing a business model, generating a Business Model Canvas (BMC), generating a Lean Canvas, exploring monetization options (freemium, subscription, F2P, premium, marketplace, ads), setting pricing strategy, evaluating willingness to pay, or analyzing price elasticity. Supports `--phase {1|2|3|all}` (default: all), `--canvas {bmc|lean|auto}` for Phase 1 (default: auto), and `--depth {fast|normal|deep}` (default: normal). Outputs to `strategy/[slug]-[date].md`."
+description: "Three-phase exploratory pipeline answering 'how does this product capture value?' — Phase 1 Strategic Frame (revenue-focused BMC subset OR Lean Canvas — `--canvas {bmc|lean|auto}`), Phase 2 Monetization Models (3–5 candidates with audience fit, unit economics, risks), Phase 3 Pricing Strategy (model selection, tier design, value metric, Van Westendorp price sensitivity). Socratic, research-grounded, depth-tunable: discovery preambles, web-search grounding, explicit thinking-lens invocations (`council-feynman`, `council-socrates`, `council-kahneman`, `council-meadows`). Every phase requires `ExitPlanMode` approval before work begins. Replaces business-model, lean-canvas, monetization-strategy, and pricing-strategy. Use when designing a business model, generating a Business Model Canvas (BMC), generating a Lean Canvas, exploring monetization options (freemium, subscription, F2P, premium, marketplace, ads), setting pricing strategy, evaluating willingness to pay, or analyzing price elasticity. Supports `--phase {1|2|3|all}` (default: all), `--canvas {bmc|lean|auto}` for Phase 1 (default: auto), and `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy/[slug]-[date].md`."
 ---
 
 # Revenue Strategy
@@ -155,7 +155,7 @@ Revenue Strategy for [slug]:
 - [ ] Phase 2: Monetization Models
 - [ ] Phase 3: Pricing Strategy
 - [ ] Final collaborative review
-- [ ] Synthesis report written to strategy/[slug]-[YYYY-MM-DD].md
+- [ ] Synthesis report written to claudedocs/strategy/[slug]-[YYYY-MM-DD].md
 ```
 
 ### Phase 1 — Strategic Frame
@@ -230,7 +230,7 @@ Revenue Strategy for [slug]:
 
 ## Synthesis report
 
-Single deliverable at `strategy/[slug]-[YYYY-MM-DD].md`.
+Single deliverable at `claudedocs/strategy/[slug]-[YYYY-MM-DD].md`.
 
 **Final collaborative review (normal+).** Before writing the file, summarize load-bearing claims and ask: "Ready to lock this, or revise?"
 

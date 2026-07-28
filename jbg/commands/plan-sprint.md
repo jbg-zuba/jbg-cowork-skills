@@ -356,7 +356,7 @@ Order tasks within each phase by dependency, then by risk-reduction (highest-ris
 
 ### Design mode
 
-Write to `execution/[slug]-sprint-NN.md` (zero-pad NN to 2 digits):
+Write to `claudedocs/execution/[slug]-sprint-NN.md` (zero-pad NN to 2 digits):
 
 ```markdown
 # Design Sprint NN — [Working Title]
@@ -407,11 +407,11 @@ Write to `execution/[slug]-sprint-NN.md` (zero-pad NN to 2 digits):
 - [ ] [Specific exit criterion 3]
 ```
 
-Confirm: "May I write this to `execution/[slug]-sprint-NN.md`?"
+Confirm: "May I write this to `claudedocs/execution/[slug]-sprint-NN.md`?"
 
 ### Implementation mode
 
-Write to `execution/[slug]-sprint-NN-impl.md` (zero-pad NN; `-impl` suffix distinguishes from design-mode files):
+Write to `claudedocs/execution/[slug]-sprint-NN-impl.md` (zero-pad NN; `-impl` suffix distinguishes from design-mode files):
 
 ```markdown
 # Implementation Sprint NN — [Working Title]
@@ -471,7 +471,7 @@ Write to `execution/[slug]-sprint-NN-impl.md` (zero-pad NN; `-impl` suffix disti
 - [Dependency on team / external — what's needed and by when]
 ```
 
-Confirm: "May I write this to `execution/[slug]-sprint-NN-impl.md`?"
+Confirm: "May I write this to `claudedocs/execution/[slug]-sprint-NN-impl.md`?"
 
 ## Output metadata to append
 

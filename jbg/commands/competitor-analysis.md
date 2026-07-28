@@ -1,5 +1,5 @@
 ---
-description: "Analyze competitors with strengths, weaknesses, and differentiation opportunities. Identifies direct competitors and maps the competitive landscape. Use when doing competitive research, preparing a competitive brief, or finding differentiation opportunities. Every phase requires `ExitPlanMode` approval before work begins. Depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `strategy/[slug]-competitor-analysis-[YYYY-MM-DD].md`."
+description: "Analyze competitors with strengths, weaknesses, and differentiation opportunities. Identifies direct competitors and maps the competitive landscape. Use when doing competitive research, preparing a competitive brief, or finding differentiation opportunities. Every phase requires `ExitPlanMode` approval before work begins. Depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Outputs to `claudedocs/strategy/[slug]-competitor-analysis-[YYYY-MM-DD].md`."
 ---
 
 # Competitor Analysis
@@ -182,7 +182,7 @@ For each of the 5 competitors:
 
 ## Output file
 
-Write the final report to `strategy/[slug]-competitor-analysis-[YYYY-MM-DD].md`.
+Write the final report to `claudedocs/strategy/[slug]-competitor-analysis-[YYYY-MM-DD].md`.
 
 ---
 

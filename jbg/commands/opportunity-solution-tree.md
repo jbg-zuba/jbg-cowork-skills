@@ -1,5 +1,5 @@
 ---
-description: "Tree-mechanics primitive for the Opportunity Solution Tree (OST) — the persistent backbone artifact of Discovery in this toolkit. Provides CRUD operations on a strict-tree OST file: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Mutating ops (init/add/edit/remove) require `ExitPlanMode` approval before writing to the OST file. Not an exploratory skill — other skills call this skill directly for programmatic single-node operations. Outputs to `discovery/[slug]-ost-[scope].md` (one file per scope, one tree per outcome scope, maintained over months/years)."
+description: "Tree-mechanics primitive for the Opportunity Solution Tree (OST) — the persistent backbone artifact of Discovery in this toolkit. Provides CRUD operations on a strict-tree OST file: `--op {init|read|add|edit|remove|validate}` with per-layer schemas (Outcome / Opportunity / Solution / Hypothesis). Mutating ops (init/add/edit/remove) require `ExitPlanMode` approval before writing to the OST file. Not an exploratory skill — other skills call this skill directly for programmatic single-node operations. Outputs to `claudedocs/discovery/[slug]-ost-[scope].md` (one file per scope, one tree per outcome scope, maintained over months/years)."
 ---
 
 ## Opportunity Solution Tree (OST) — Mechanics
@@ -33,9 +33,9 @@ Each child has exactly one parent. Cascade-delete removes the subtree rooted at 
 
 OST is **scope-neutral**. One file per scope:
 
-- **Product scope** — `discovery/[slug]-ost-product.md`. Outcome is a top-level KPI (D7 retention, Year-1 SOM, etc.).
-- **Feature scope** — `discovery/[slug]-ost-feature-[name].md`. Outcome is feature-specific (time-to-first-multiplayer-match, feature adoption rate, etc.).
-- **Flow scope** — `discovery/[slug]-ost-flow-[name].md`. Outcome is flow-specific (matchmaking-entry success rate, onboarding completion, etc.).
+- **Product scope** — `claudedocs/discovery/[slug]-ost-product.md`. Outcome is a top-level KPI (D7 retention, Year-1 SOM, etc.).
+- **Feature scope** — `claudedocs/discovery/[slug]-ost-feature-[name].md`. Outcome is feature-specific (time-to-first-multiplayer-match, feature adoption rate, etc.).
+- **Flow scope** — `claudedocs/discovery/[slug]-ost-flow-[name].md`. Outcome is flow-specific (matchmaking-entry success rate, onboarding completion, etc.).
 
 A project can have multiple OSTs alive simultaneously — typically one product-scope plus 0–N feature/flow trees. Trees are not auto-linked across scopes.
 

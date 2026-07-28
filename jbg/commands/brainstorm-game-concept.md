@@ -1,5 +1,5 @@
 ---
-description: "Guides creation of a Game Concept Document (GCD) through structured Socratic dialogue covering premise, player fantasy, genre positioning, system pillars, target audience, tone, monetization, and success metrics. Use when the user wants to develop a new game concept, flesh out a game idea, write a game pitch, or create a concept document at a PM/strategy level above architecture and implementation. Every phase requires `ExitPlanMode` approval before drafting. Outputs a single markdown file to design/[slug]-concept.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The 8-section workflow is already Socratic by construction; `--depth` controls upstream discovery and downstream stress-testing of the elevator pitch and pillars."
+description: "Guides creation of a Game Concept Document (GCD) through structured Socratic dialogue covering premise, player fantasy, genre positioning, system pillars, target audience, tone, monetization, and success metrics. Use when the user wants to develop a new game concept, flesh out a game idea, write a game pitch, or create a concept document at a PM/strategy level above architecture and implementation. Every phase requires `ExitPlanMode` approval before drafting. Outputs a single markdown file to claudedocs/design/[slug]-concept.md. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). The 8-section workflow is already Socratic by construction; `--depth` controls upstream discovery and downstream stress-testing of the elevator pitch and pillars."
 ---
 
 # Brainstorming a Game Concept
@@ -114,7 +114,7 @@ GCD Progress for [slug]:
 - [ ] Section 6: Tone & Visual Direction
 - [ ] Section 7: Monetization Model
 - [ ] Section 8: Success Metrics
-- [ ] File written to design/[slug]-concept.md
+- [ ] File written to claudedocs/design/[slug]-concept.md
 ```
 
 ### Phase 1: Premise & Player Fantasy (Sections 1–2)
@@ -252,7 +252,7 @@ Draft a Success Metrics list. Use specific numbers if the user provides them; ot
 
 ## Output file format
 
-After all 8 sections are confirmed, write to `design/[slug]-concept.md` using this exact template:
+After all 8 sections are confirmed, write to `claudedocs/design/[slug]-concept.md` using this exact template:
 
 ```markdown
 # [Working Title] — Game Concept Document
@@ -301,7 +301,7 @@ After all 8 sections are confirmed, write to `design/[slug]-concept.md` using th
 - [Metric 3: target or TBD]
 ```
 
-Before writing, confirm with the user: "May I write this to `design/[slug]-concept.md`?"
+Before writing, confirm with the user: "May I write this to `claudedocs/design/[slug]-concept.md`?"
 
 ## Output metadata to append
 
