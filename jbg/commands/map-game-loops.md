@@ -1,5 +1,5 @@
 ---
-description: "Decomposes a game into its behavioral loop structure: Core Loop (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer*), Micro-loops (cyclical sub-verb sequences — Trigger → Action → Result → Evaluation → Return), and Macro-loops (session, progression, and lifecycle wrappers that make the core loop worth returning to). Closes with a Loop Integrity Check testing whether loops connect, return, and reinforce across levels. The complement to `map-game-systems`: systems are the implementation substrate (nouns); loops are the player-behavior pattern over time (verbs + cycles). A team can have a perfect system map and no clarity on its core loop. Use after a GCD exists, alongside or after `map-game-systems`. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Supports `--phase {core|micro|macro|check|all}` (default: all) and `--scope {product | feature: [name] | flow: [name]}` (default: product). The standalone `--phase check` runs the 6-item integrity check against an existing loop map file — useful as a design-review tool for teams who suspect their loop is decaying. Outputs to `claudedocs/design/[slug]-loops-[scope].md`."
+description: "Decomposes a game into its behavioral loop structure: Core Loop (2–3 primary verbs the player performs moment-to-moment, per Richard Carrillo's *The Role of a Great Game Designer*), Micro-loops (cyclical sub-verb sequences — Trigger → Action → Result → Evaluation → Return), and Macro-loops (session, progression, and lifecycle wrappers that make the core loop worth returning to). Closes with a Loop Integrity Check testing whether loops connect, return, and reinforce across levels. The complement to `map-game-systems`: systems are the implementation substrate (nouns); loops are the player-behavior pattern over time (verbs + cycles). A team can have a perfect system map and no clarity on its core loop. Use after a GCD exists, alongside or after `map-game-systems`. Every phase requires `ExitPlanMode` approval before work begins. Socratic and depth-tunable — supports `--depth {fast|normal|deep}` (default: normal). Supports `--phase {core|micro|macro|check|all}` (default: all) and `--scope {product | feature: [name] | flow: [name]}` (default: product). The standalone `--phase check` runs the 7-item integrity check against an existing loop map file — useful as a design-review tool for teams who suspect their loop is decaying. Outputs to `claudedocs/design/[slug]-loops-[scope].md`."
 ---
 
 # Mapping Game Loops
@@ -302,16 +302,16 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 
 **Plan must cover:**
 - Standalone vs. inline use: if `--phase check`, the prior loop map file at `claudedocs/design/[slug]-loops-[scope].md` is the input
-- The six integrity checks (Return Path / Upward Feed / Reward Schedule Fit / Session Exit Criteria / Loop Decay Risk / Pillar Coverage) and their order
+- The seven integrity checks (Return Path / Upward Feed / Reward Schedule Fit / Session Exit Criteria / Loop Decay Risk / Pillar Coverage / Progress Changes Play) and their order
 - The invert-reasoning frame: "What would have to be true for this loop structure to fail structurally?"
 - Priority classification scheme (Structural / Risk / Watch)
 - **Default lens:** `council-socrates` on every Structural finding — "What would have to be true for this finding to be wrong? Is there a design intent we missed?"
 
 **Standalone use:** when invoked as `--phase check` and a prior output exists at `claudedocs/design/[slug]-loops-[scope].md`, read that file before running. This makes Phase 4 useful as a recurring design-review tool for teams who suspect their loop has decayed mid-production.
 
-**Invert-reasoning invocation (all depth levels):** before running the six checks, ask: *"What would have to be true for this loop structure to fail — not at the micro level, but structurally? What is the load-bearing assumption the whole hierarchy rests on?"* This frames the check as adversarial diagnosis, not rubber-stamping.
+**Invert-reasoning invocation (all depth levels):** before running the seven checks, ask: *"What would have to be true for this loop structure to fail — not at the micro level, but structurally? What is the load-bearing assumption the whole hierarchy rests on?"* This frames the check as adversarial diagnosis, not rubber-stamping.
 
-**Work (after approval):** Six integrity checks:
+**Work (after approval):** Seven integrity checks:
 
 1. **Return Path** — Does each micro-loop's Return step produce a state that drives re-entry into that verb? Label each: **Driven** (mechanical return) / **Intrinsic** (player self-motivates) / **Absent** (no driver identified). *Absent* is a finding; *Intrinsic* is a flag worth watching.
 
@@ -324,6 +324,8 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 5. **Loop Decay Risk** — If the player performs only the core loop for 2× the intended session count without a macro-loop returning, what happens to motivation? Name the decay mechanism. If the answer is "nothing changes," the core loop is isolated from its progression context.
 
 6. **Pillar Coverage** — For each GCD pillar: does at least one loop element correspond to it? For each loop element: can it be traced to a pillar? Orphaned loop elements are scope creep candidates; pillars with no loop coverage are aspirational but undesigned.
+
+7. **Progress Changes Play** — Name one decision a player makes differently because of the last round, and one because of the last session. If progression is cosmetic, say so and name what brings players back instead (new content, the people in the room, the host starting another game). Cosmetic progression is a valid choice for a party game; leaving it unstated is the finding.
 
 **Priority classification per finding:**
 
@@ -338,7 +340,7 @@ The **Return step is the structural requirement**. If it is empty or reads "noth
 
 **Refinement loop (normal+):** *"Of the Structural findings, which one is the team most likely to deprioritize because it feels hard to fix? That is the one to address first."*
 
-**Phase 4 output:** Six-check findings table. Each finding has: check name / loop level / description / priority / recommended response.
+**Phase 4 output:** Seven-check findings table. Each finding has: check name / loop level / description / priority / recommended response.
 
 ### Final collaborative review (normal+)
 
@@ -474,6 +476,7 @@ graph TD
 | Session Exit Criteria | Session | [finding] | [priority] | [action] |
 | Loop Decay Risk | Core | [finding] | [priority] | [action] |
 | Pillar Coverage | All levels | [finding] | [priority] | [action] |
+| Progress Changes Play | Core / Progression | [finding] | [priority] | [action] |
 
 **Structural findings count:** [N]
 **Risk findings count:** [N]
@@ -503,7 +506,7 @@ After the artifact template, append the **Quality Rating block** from `STANDARD-
 - [ ] Every micro-loop has a Return step labeled Driven / Intrinsic (flagged) / Absent (flagged)
 - [ ] Macro-loop has all three levels (session / progression / lifecycle); missing levels noted as "not yet designed"
 - [ ] Mermaid diagram is syntactically valid and shows all three loop levels with feed arrows
-- [ ] Integrity check covers all six items with priority classifications
+- [ ] Integrity check covers all seven items with priority classifications
 - [ ] Flywheel boundary noted if social loops are present
 - [ ] Arc events documented separately from loops (if any)
 - [ ] No system specs, formulas, or numeric values
@@ -531,7 +534,7 @@ Pass `--depth {fast|normal|deep}` in `$ARGUMENTS` (default: `normal`).
 
 **Depth affects research aggressiveness and lens use only. The Plan Gate Protocol applies identically at every depth — there is no "fast gate" or "collapsed gate".**
 
-- **fast** — minimal discovery preambles (one `AskUserQuestion` per phase only if a critical input is missing); verb test still mandatory; integrity check runs all six items; produce map, single review at end
+- **fast** — minimal discovery preambles (one `AskUserQuestion` per phase only if a critical input is missing); verb test still mandatory; integrity check runs all seven items; produce map, single review at end
 - **normal** (default) — full discovery preambles per phase, refinement loops between phases, collaborative final review
 - **deep** — everything in normal plus business-panel-lens prompts (Christensen in Phase 1, Meadows in Phase 3), aggressive Return-driver stress testing in Phase 2, mandatory explicit invocation of all relevant thinking lenses
 
