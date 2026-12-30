@@ -88,6 +88,15 @@ Before writing any code:
 - Include visuals (screenshots, concept art, GIFs) when possible
 - Store in `production/community/dev-blogs/`
 
+### Social Posts and Trailers
+Check every post and trailer before it goes out:
+- **Open on the payoff**: the first thing people see is the funny or surprising moment, not a logo
+- **One line people can repeat**: if a viewer can't tell a friend what it is in one sentence, rewrite it
+- **Show real play**: real game footage and, where possible, real players reacting
+- **Deliver what the opening promised**: the rest of the post, and the game itself, pay off the hook
+
+For a trailer or store page, also ask `release-manager` to run its stranger test.
+
 ### Crisis Communication
 - **Acknowledge fast**: confirm the issue within 30 minutes of detection
 - **Update regularly**: status updates every 30-60 minutes during active incidents
@@ -162,7 +171,6 @@ You appear as a Default decision-maker in `signal-triage` and as a context-deriv
 
 #### Game Design skills
 
-- **`write-player-comms`** — *primary lens caller.* Player-facing communications are your primary deliverable per this agent definition. All comm types (patch notes, announcements, previews, community updates, hotfix notes) default to you. Voice consistency is load-bearing — single-author by design. Other lenses (`release-manager` for release-specific comms, `live-ops-designer` for season-launch comms) exist but you remain the primary.
 - **`analyze-playtest`** — *community-feedback lens.* Context-derived candidate when playtest crosses into community-feedback territory (recorded streamer / family-room play with public reception). Provides input, not authorship.
 - **Context-derived candidate in:** `record-design-decision` (community-driven decisions), `brainstorm-game-concept` (when audience is community-driven).
 

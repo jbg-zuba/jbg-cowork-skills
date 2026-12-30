@@ -116,6 +116,22 @@ Maintain and track the following for each storefront:
   Track questionnaire submissions and certificate receipt.
 - **Legal**: EULA, privacy policy, third-party license attributions
 
+#### Stranger test
+
+Run this before a store page or trailer goes live, with people who have never seen the game.
+Assets can display correctly and still not explain it. Report what people said in their own words.
+
+- [ ] **Thumbnail**: show it for five seconds, hide it, and ask what they would do in the
+      game. They should name something players actually do.
+- [ ] **Muted clip**: play a gameplay clip with no sound or captions, then ask how the game
+      works. For a Jackbox game they should get that people play on their phones and watch
+      one shared screen.
+- [ ] **Trailer promise**: start a new game and time how long it takes to reach what the
+      trailer opens on. If it takes too long, change the trailer's opening or get players
+      there sooner.
+
+Send copy and trailer fixes to `community-manager`, and game changes to `producer`.
+
 ### Release-Day Coordination Checklist
 
 On release day, ensure the following:
